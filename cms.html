@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mission CMS — Console Control</title>
+<style>
+  :root{
+    --bg:#0a0b0d; --card:#0e0f12; --ink:#e6e7e4; --gray:#84898e;
+    --line:rgba(255,255,255,.16); --accent:#7fa3d4; --danger:#c9857a;
+    --mono:Consolas,"Courier New",monospace; --sans:"Segoe UI",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:
+    radial-gradient(rgba(255,255,255,.05) 1px, transparent 1.4px),
+    #0a0b0d;background-size:26px 26px, 100% 100%;
+    color:var(--ink);font:13px var(--sans)}
+  .chip,.btn,.card,input,select,textarea{
+    clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+  header{display:flex;align-items:center;gap:18px;padding:18px 28px;border-bottom:1px solid var(--line)}
+  header h1{margin:0;font:700 18px var(--sans);letter-spacing:.18em}
+  header h1 span{color:var(--accent)}
+  header .sub{font:600 9px var(--mono);letter-spacing:.3em;color:var(--gray);text-transform:uppercase}
+  #led{width:9px;height:9px;border-radius:50%;background:#553f3b;box-shadow:none;transition:all .3s}
+  #led.on{background:#8fd49a;box-shadow:0 0 10px rgba(140,220,160,.8)}
+  #ledtx{font:700 9px var(--mono);letter-spacing:.24em;color:var(--gray)}
+  main{display:grid;grid-template-columns:400px 1fr;gap:22px;padding:24px 28px;max-width:1500px}
+  .card{background:var(--card);border:1px solid var(--line);padding:16px 18px 18px;margin-bottom:22px}
+  .card h2{margin:0 0 12px;font:700 10px var(--sans);letter-spacing:.3em;color:var(--accent);
+    text-transform:uppercase;border-bottom:1px solid var(--line);padding-bottom:9px}
+  .card h2 i{font-style:normal;color:var(--gray);float:right;letter-spacing:.1em}
+  label{display:block;font:700 8.5px var(--mono);letter-spacing:.22em;color:var(--gray);
+    text-transform:uppercase;margin:11px 0 4px}
+  input,select,textarea{width:100%;background:#131418;border:1px solid var(--line);color:var(--ink);
+    font:600 12px var(--mono);padding:8px 10px;outline:none}
+  input:focus,textarea:focus{border-color:rgba(255,255,255,.45)}
+  input[type=range]{padding:0;height:22px;-webkit-appearance:none;background:transparent;clip-path:none}
+  input[type=range]::-webkit-slider-runnable-track{height:4px;background:#2a2e35}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:18px;margin-top:-7px;
+    background:var(--ink);clip-path:polygon(3px 0,100% 0,100% calc(100% - 3px),calc(100% - 3px) 100%,0 100%,0 3px)}
+  .row{display:flex;gap:10px}
+  .row>*{flex:1}
+  .kv{display:flex;justify-content:space-between;align-items:center;margin:8px 0}
+  .kv b{font:700 9px var(--mono);letter-spacing:.2em;color:var(--ink);text-transform:uppercase}
+  .kv .val{font:700 10px var(--mono);color:var(--accent);min-width:52px;text-align:right}
+  .sw{position:relative;width:40px;height:20px;background:#2a2e35;cursor:pointer;border:1px solid var(--line);flex:none}
+  .sw:after{content:"";position:absolute;left:2px;top:2px;width:15px;height:14px;background:#84898e;transition:all .15s}
+  .sw.on{background:#31404f;border-color:rgba(160,190,225,.5)}
+  .sw.on:after{left:21px;background:#dfe6ee;box-shadow:0 0 8px rgba(220,235,255,.6)}
+  .btn{display:inline-block;padding:10px 20px;background:#131418;border:1px solid var(--line);cursor:pointer;
+    font:700 9.5px var(--sans);letter-spacing:.26em;color:var(--ink);text-transform:uppercase;user-select:none;
+    transition:border-color .2s, filter .15s}
+  .btn:hover{border-color:rgba(255,255,255,.5);filter:brightness(1.1)}
+  .btn:active{transform:translateY(1px)}
+  .btn.acc{border-color:rgba(160,190,225,.6);color:#cfe0f4}
+  .btn.danger{border-color:rgba(201,133,122,.7);color:var(--danger)}
+  .btn.pick.armed{animation:pk 1.2s ease-in-out infinite;border-color:#cfe0f4}
+  @keyframes pk{0%,100%{box-shadow:0 0 0 0 rgba(180,205,235,.35)}60%{box-shadow:0 0 0 8px rgba(180,205,235,0)}}
+  .hs{border:1px solid var(--line);background:#101114;padding:10px 12px;margin:10px 0;
+    clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+  .hs .t{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+  .hs .t b{font:700 11px var(--mono);letter-spacing:.14em}
+  .hs .t .m{font:600 9px var(--mono);color:var(--gray)}
+  .hs .body{display:none;margin-top:8px}
+  .hs.open .body{display:block}
+  .muted{font:600 9px var(--mono);letter-spacing:.14em;color:var(--gray);line-height:1.8}
+  textarea{min-height:74px;resize:vertical;line-height:1.7}
+  .foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#131418;
+    border:1px solid rgba(255,255,255,.35);padding:10px 22px;font:700 9.5px var(--mono);
+    letter-spacing:.26em;text-transform:uppercase;opacity:0;transition:opacity .3s;pointer-events:none;
+    clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+  #toast.on{opacity:1}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <h1>MISSION <span>CMS</span></h1>
+  <div class="sub">CONSOLE CONTROL · LIVE LINK</div>
+  <div style="flex:1"></div>
+  <div id="led"></div><div id="ledtx">SEARCHING FOR CONSOLE…</div>
+</header>
+<main>
+<div><!-- LEFT COLUMN -->
+  <div class="card">
+    <h2>HOTSPOTS <i>TAP CONTENT ON THE GLOBE</i></h2>
+    <div class="muted">Hotspots are markers on the globe. When the operator zooms below the
+      REVEAL ALT and taps one, its content card appears. Use PICK to capture exact
+      coordinates by clicking directly on the globe in the console.</div>
+    <div id="hsList"></div>
+    <div class="foot">
+      <div class="btn acc" id="hsAdd">+ ADD HOTSPOT</div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>SCENARIO TEXTS</h2>
+    <label>BANNER TITLE</label><input id="t_banner">
+    <label>WATCH PANEL TITLE</label><input id="t_watch">
+    <label>SIDE TEXT LEFT</label><input id="t_sideL">
+    <label>SIDE TEXT RIGHT</label><input id="t_sideR">
+  </div>
+  <div class="card">
+    <h2>CONFIG</h2>
+    <div class="foot">
+      <div class="btn" id="expBtn">EXPORT JSON</div>
+      <div class="btn" id="impBtn">IMPORT JSON</div>
+      <div class="btn danger" id="rstBtn">RESET ALL</div>
+    </div>
+    <input type="file" id="impFile" accept=".json" style="display:none">
+    <div class="muted" style="margin-top:10px">Changes save instantly and apply live to any open
+      console tab (same browser). Open the console: <a href="index.html" target="_blank">index.html</a></div>
+  </div>
+</div>
+<div><!-- RIGHT COLUMN -->
+  <div class="card">
+    <h2>HUD LAYERS</h2>
+    <div class="kv"><b>INSTRUMENT STRIP</b><div class="sw" data-sw="hud.diag"></div></div>
+    <div class="kv"><b>ORNAMENT / DECO LAYER</b><div class="sw" data-sw="hud.deco"></div></div>
+    <div class="kv"><b>OBJECTIVE HINT LINE</b><div class="sw" data-sw="hud.hint"></div></div>
+    <div class="kv"><b>MISSION CLOCK</b><div class="sw" data-sw="hud.clock"></div></div>
+    <div class="kv"><b>DARK SCHEMATIC SKIN</b><div class="sw" data-sw="dark"></div></div>
+    <label>ACCENT COLOR</label>
+    <div class="row"><input id="accent" type="color" style="height:38px;padding:3px"><input id="accentHex"></div>
+  </div>
+  <div class="card">
+    <h2>ANIMATION</h2>
+    <div class="kv"><b>RIPPLE AMPLITUDE</b><span class="val" id="v_rippleAmp"></span></div>
+    <input type="range" data-rg="anim.rippleAmp" min="0" max="20" step="0.1">
+    <div class="kv"><b>RIPPLE SPEED</b><span class="val" id="v_rippleSpeed"></span></div>
+    <input type="range" data-rg="anim.rippleSpeed" min="0.1" max="1.6" step="0.05">
+    <div class="kv"><b>HOVER BUMP HEIGHT</b><span class="val" id="v_bumpAmp"></span></div>
+    <input type="range" data-rg="anim.bumpAmp" min="0" max="25" step="0.5">
+    <div class="kv"><b>CLICK PUNCH EXTRA</b><span class="val" id="v_punchAmp"></span></div>
+    <input type="range" data-rg="anim.punchAmp" min="0" max="30" step="0.5">
+    <div class="kv"><b>BUMP FOOTPRINT (RAD)</b><span class="val" id="v_bumpRad"></span></div>
+    <input type="range" data-rg="anim.bumpRad" min="0.03" max="0.25" step="0.005">
+    <div class="kv"><b>COUNTRY LIFT</b><span class="val" id="v_countryLift"></span></div>
+    <input type="range" data-rg="anim.countryLift" min="0" max="8" step="0.1">
+    <div class="kv"><b>AUTO-ROTATE SPEED</b><span class="val" id="v_autoRot"></span></div>
+    <input type="range" data-rg="anim.autoRot" min="0" max="0.4" step="0.005">
+    <div class="kv"><b>BLOOM STRENGTH</b><span class="val" id="v_bloom"></span></div>
+    <input type="range" data-rg="anim.bloom" min="0" max="1" step="0.01">
+    <div class="kv"><b>DEPTH OF FIELD</b><div class="sw" data-sw="anim.dof"></div></div>
+    <div class="kv"><b>DETECTION DELAY (S)</b><span class="val" id="v_detectDelay"></span></div>
+    <input type="range" data-rg="anim.detectDelay" min="2" max="30" step="1">
+    <div class="kv"><b>MISSILE SLOW-MO ×</b><span class="val" id="v_slowmo"></span></div>
+    <input type="range" data-rg="anim.slowmo" min="1" max="5" step="0.1">
+    <div class="kv"><b>FORECAST SWEEP SPEED</b><span class="val" id="v_scrubSpeed"></span></div>
+    <input type="range" data-rg="anim.scrubSpeed" min="3" max="40" step="1">
+    <div class="kv"><b>RADAR SWEEP PERIOD (S)</b><span class="val" id="v_sweepDur"></span></div>
+    <input type="range" data-rg="anim.sweepDur" min="6" max="60" step="1">
+  </div>
+</div>
+</main>
+<div id="toast"></div>
+<script>
+const DEFAULTS = {
+  dark: 1, accent: '#7fa3d4',
+  hud: { diag: 1, deco: 1, hint: 1, clock: 1, watchPanel: 1 },
+  txt: { banner: 'Intelligent Orbital Operations Console', watch: 'GLOBAL WATCH',
+         sideL: 'ORBITALOS // WATCHDECK 04 · GEO.SURV', sideR: 'REV 4.7 · BUILD 2209 · TABLE-1920 · CLASS B' },
+  anim: { rippleAmp: 7.2, rippleSpeed: 0.5, bumpAmp: 9.5, punchAmp: 13, bumpRad: 0.075,
+          countryLift: 2.4, autoRot: 0.07, bloom: 0.16, dof: 1, detectDelay: 7,
+          slowmo: 2.4, scrubSpeed: 13, sweepDur: 26 },
+  hotspots: []
+};
+function merge(d, o){
+  if (!o) return JSON.parse(JSON.stringify(d));
+  const r = { ...d };
+  for (const k of Object.keys(d))
+    r[k] = (typeof d[k] === 'object' && d[k] !== null && !Array.isArray(d[k]))
+      ? merge(d[k], o[k]) : (o[k] !== undefined ? o[k] : d[k]);
+  if (o.hotspots) r.hotspots = o.hotspots;
+  return r;
+}
+let cfg = merge(DEFAULTS, (() => { try { return JSON.parse(localStorage.getItem('mtcms')); } catch (e) { return null; } })());
+const bc = 'BroadcastChannel' in window ? new BroadcastChannel('mtcms') : null;
+const $ = s => document.querySelector(s);
+const get = p => p.split('.').reduce((o, k) => o[k], cfg);
+const set = (p, v) => { const ks = p.split('.'); const o = ks.slice(0, -1).reduce((o, k) => o[k], cfg); o[ks.at(-1)] = v; };
+
+function save(silent){
+  localStorage.setItem('mtcms', JSON.stringify(cfg));
+  if (bc) bc.postMessage({ type: 'cfg', cfg });
+  if (!silent) toast('SAVED · LIVE');
+}
+let toastT = 0;
+function toast(t){
+  const el = $('#toast'); el.textContent = t; el.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 1400);
+}
+
+/* ---- link status ---- */
+let pongAt = 0;
+if (bc) {
+  bc.onmessage = e => {
+    const m = e.data || {};
+    if (m.type === 'pong') pongAt = Date.now();
+    if (m.type === 'picked') onPicked(m);
+  };
+  setInterval(() => {
+    bc.postMessage({ type: 'ping' });
+    const on = Date.now() - pongAt < 3200;
+    $('#led').classList.toggle('on', on);
+    $('#ledtx').textContent = on ? 'CONSOLE LINKED' : 'SEARCHING FOR CONSOLE…';
+  }, 1500);
+}
+
+/* ---- switches ---- */
+document.querySelectorAll('.sw').forEach(sw => {
+  const p = sw.dataset.sw;
+  const paint = () => sw.classList.toggle('on', !!get(p));
+  paint();
+  sw.onclick = () => { set(p, get(p) ? 0 : 1); paint(); save(); };
+});
+/* ---- ranges ---- */
+document.querySelectorAll('input[type=range][data-rg]').forEach(rg => {
+  const p = rg.dataset.rg, key = p.split('.').at(-1);
+  const lab = $('#v_' + key);
+  const paint = () => { rg.value = get(p); if (lab) lab.textContent = (+get(p)).toFixed(key === 'bumpRad' ? 3 : 2); };
+  paint();
+  rg.oninput = () => { set(p, +rg.value); if (lab) lab.textContent = (+rg.value).toFixed(key === 'bumpRad' ? 3 : 2); save(true); };
+  rg.onchange = () => save();
+});
+/* ---- texts ---- */
+[['t_banner', 'txt.banner'], ['t_watch', 'txt.watch'], ['t_sideL', 'txt.sideL'], ['t_sideR', 'txt.sideR']].forEach(([id, p]) => {
+  const el = $('#' + id);
+  el.value = get(p);
+  el.oninput = () => { set(p, el.value); save(true); };
+  el.onchange = () => save();
+});
+/* ---- accent ---- */
+$('#accent').value = cfg.accent; $('#accentHex').value = cfg.accent;
+$('#accent').oninput = () => { cfg.accent = $('#accent').value; $('#accentHex').value = cfg.accent; save(true); };
+$('#accentHex').onchange = () => { cfg.accent = $('#accentHex').value; $('#accent').value = cfg.accent; save(); };
+
+/* ---- hotspot editor ---- */
+let pickTarget = -1;
+function onPicked(m){
+  if (pickTarget < 0 || !cfg.hotspots[pickTarget]) return;
+  cfg.hotspots[pickTarget].lat = m.lat;
+  cfg.hotspots[pickTarget].lon = m.lon;
+  cfg.hotspots[pickTarget].minAlt = Math.max(0.15, +(m.alt * 1.15).toFixed(2));
+  pickTarget = -1;
+  renderHs(); save();
+  toast('COORDINATES CAPTURED ' + m.lat + ', ' + m.lon);
+}
+function hsRow(hs, i){
+  const d = document.createElement('div');
+  d.className = 'hs open';
+  d.innerHTML = `
+    <div class="t"><b>${(hs.name || 'HOTSPOT ' + (i + 1)).toUpperCase()}</b>
+      <span class="m">${(+hs.lat).toFixed(4)}, ${(+hs.lon).toFixed(4)}</span></div>
+    <div class="body">
+      <label>NAME</label><input data-h="name" value="${hs.name || ''}">
+      <div class="row">
+        <div><label>LAT (±90)</label><input data-h="lat" value="${hs.lat}"></div>
+        <div><label>LON (±180)</label><input data-h="lon" value="${hs.lon}"></div>
+      </div>
+      <div class="row">
+        <div><label>REVEAL BELOW ALT</label><input data-h="minAlt" value="${hs.minAlt}"></div>
+        <div><label>MARKER COLOR</label><input data-h="col" type="color" value="${hs.col || '#7fa3d4'}" style="height:36px;padding:3px"></div>
+      </div>
+      <label>CARD TITLE</label><input data-h="title" value="${hs.title || ''}">
+      <label>CARD ROWS — ONE PER LINE, "LABEL | VALUE"</label>
+      <textarea data-h="rowsRaw">${(hs.rows || []).map(r => Array.isArray(r) ? r.join(' | ') : r).join('\n')}</textarea>
+      <div class="foot">
+        <div class="btn pick" data-act="pick">◎ PICK ON GLOBE</div>
+        <div class="btn danger" data-act="del">DELETE</div>
+      </div>
+    </div>`;
+  d.querySelectorAll('[data-h]').forEach(inp => {
+    inp.onchange = () => {
+      const k = inp.dataset.h;
+      if (k === 'rowsRaw') hs.rows = inp.value.split('\n').filter(x => x.trim()).map(x => x.split('|').map(y => y.trim()));
+      else if (k === 'lat' || k === 'lon' || k === 'minAlt') hs[k] = +inp.value;
+      else hs[k] = inp.value;
+      save(); renderHs();
+    };
+  });
+  d.querySelector('[data-act=del]').onclick = () => { cfg.hotspots.splice(i, 1); renderHs(); save(); };
+  const pb = d.querySelector('[data-act=pick]');
+  pb.onclick = () => {
+    if (pickTarget === i) { pickTarget = -1; pb.classList.remove('armed'); if (bc) bc.postMessage({ type: 'pickCancel' }); return; }
+    pickTarget = i;
+    document.querySelectorAll('.btn.pick').forEach(b => b.classList.remove('armed'));
+    pb.classList.add('armed');
+    if (bc) bc.postMessage({ type: 'pick' });
+    toast('NOW CLICK THE GLOBE IN THE CONSOLE');
+  };
+  return d;
+}
+function renderHs(){
+  const L = $('#hsList'); L.innerHTML = '';
+  cfg.hotspots.forEach((hs, i) => L.appendChild(hsRow(hs, i)));
+  if (!cfg.hotspots.length)
+    L.innerHTML = '<div class="muted" style="margin-top:10px">NO HOTSPOTS YET — ADD ONE.</div>';
+}
+$('#hsAdd').onclick = () => {
+  cfg.hotspots.push({ name: 'Hotspot ' + (cfg.hotspots.length + 1), lat: 25.2, lon: 55.3, minAlt: 1.2,
+    col: '#7fa3d4', title: 'SITE INTEL', rows: [['STATUS', 'ACTIVE'], ['CLASS', 'A']] });
+  renderHs(); save();
+};
+renderHs();
+
+/* ---- export / import / reset ---- */
+$('#expBtn').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' }));
+  a.download = 'mission-config.json'; a.click();
+};
+$('#impBtn').onclick = () => $('#impFile').click();
+$('#impFile').onchange = async e => {
+  try {
+    cfg = merge(DEFAULTS, JSON.parse(await e.target.files[0].text()));
+    location.reload_ = null; save(); location.reload();
+  } catch (err) { toast('IMPORT FAILED'); }
+};
+$('#rstBtn').onclick = () => { cfg = merge(DEFAULTS, null); save(); location.reload(); };
+</script>
+</body>
+</html>

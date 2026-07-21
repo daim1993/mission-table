@@ -1,0 +1,3502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<title>Mission Table — Tangible Ops Console</title>
+<style>
+  :root{
+    --paper:#e9edf2; --ink:#3c4552; --gray:#8b95a3; --line:rgba(90,110,140,.12);
+    --violet:#6f93c4; --lime:#b06a5c;
+    --bl:#9fb4cc; --deep:rgba(255,255,255,.5);
+    --grad:linear-gradient(90deg,#8fa9cc,#c3d2e4);
+    --card:linear-gradient(170deg, rgba(255,255,255,.72), rgba(240,244,249,.5));
+    --bezel:0 12px 30px rgba(70,90,120,.14), 0 2px 6px rgba(70,90,120,.08), inset 0 1px 0 rgba(255,255,255,.95);
+    --mono:Consolas,"Courier New",monospace;
+    --sans:"Segoe UI",system-ui,sans-serif;
+    --cond:var(--sans);
+  }
+  /* ---------- dark theme ---------- */
+  body.dark{
+    --paper:#171a20; --ink:#d9dfe8; --gray:#7d8794; --line:rgba(150,170,200,.10);
+    --violet:#7fa3d4; --lime:#c07d6e;
+    --bl:#54606f; --deep:rgba(10,12,16,.5);
+    --grad:linear-gradient(90deg,#33415a,#5a6d88);
+    --card:linear-gradient(170deg, rgba(41,47,57,.9), rgba(24,28,35,.74));
+    --bezel:0 12px 30px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  body.dark #stage{background:
+    linear-gradient(rgba(140,160,190,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(140,160,190,.045) 1px, transparent 1px),
+    radial-gradient(120% 95% at 50% 30%, #222731 0%, #171a20 55%, #0f1216 100%);
+    background-size:64px 64px, 64px 64px, 100% 100%}
+  body.dark .ph{border-color:rgba(70,84,102,.6);outline-color:rgba(255,255,255,.07)}
+  body.dark .ph:hover{color:#aeb9c8;outline-color:rgba(255,255,255,.14)}
+  body.dark .ph.on{color:#dfe6ee;outline-color:rgba(255,255,255,.16)}
+  body.dark .ph b{color:#e8edf3}
+  body.dark .dom,body.dark #scrub .scen div,body.dark .dt,body.dark #banner,body.dark #scrub{
+    border-color:rgba(70,84,102,.6);outline-color:rgba(255,255,255,.07)}
+  body.dark .dom.on{color:#dfe6ee;outline-color:rgba(255,255,255,.16)}
+  body.dark #brand .t,body.dark #banner .bt{color:#dfe6ee}
+  body.dark #ctx .cap{color:#c8d2de;background:linear-gradient(180deg,rgba(34,40,49,.95),rgba(24,28,35,.8));
+    border-bottom-color:rgba(70,84,102,.6)}
+  body.dark #fx{background:
+    linear-gradient(180deg, rgba(255,255,255,.045), transparent 22%),
+    radial-gradient(120% 100% at 50% 45%, transparent 62%, rgba(0,0,0,.45) 100%)}
+  body.dark #fx:after{background:linear-gradient(115deg, transparent 44%, rgba(255,255,255,.05) 50%, transparent 56%)}
+  body.dark #scrub input{background:linear-gradient(90deg,#2c3542,#46586e)}
+  body.dark #scrub input::-webkit-slider-thumb{background:#b9c4d2;border-color:rgba(70,84,102,.7)}
+  body.dark #scrub svg{border-color:rgba(70,84,102,.5)}
+  body.dark #scrub svg .act{stroke:#9db0c8}
+  body.dark .ph:active,body.dark .dom:active{box-shadow:0 4px 12px rgba(0,0,0,.45) !important}
+  body.dark #panel{border-color:rgba(70,84,102,.6);outline-color:rgba(255,255,255,.07)}
+  body.dark #panel h3,body.dark #panel td:last-child{color:#dfe6ee}
+  body.dark #panel .sec h4{color:#c8d2de;
+    background:linear-gradient(180deg,rgba(52,60,72,.95),rgba(34,40,49,.8));
+    border-color:rgba(70,84,102,.6);outline-color:rgba(255,255,255,.06);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+  body.dark #panel .sev{border-color:rgba(70,84,102,.6);outline-color:rgba(255,255,255,.08)}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes ledOn{0%{opacity:.2}40%{opacity:1}55%{opacity:.5}100%{opacity:1}}
+  .ph:active,.dom:active,#panel .dismiss:active,#scrub .scen div:active{
+    transform:translateY(1px) !important;filter:brightness(.96);
+    box-shadow:0 4px 12px rgba(70,90,120,.12) !important}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:var(--mono);color:var(--ink);background:#000}
+  /* tangible table stage: fixed 1920×900 design, scaled to fit */
+  #stage{position:fixed;left:50%;top:50%;width:1920px;height:900px;transform-origin:center;
+    background:
+      linear-gradient(rgba(120,140,170,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(120,140,170,.05) 1px, transparent 1px),
+      radial-gradient(120% 95% at 50% 30%, #f4f7fa 0%, #e9edf2 55%, #dde3ea 100%);
+    background-size:64px 64px, 64px 64px, 100% 100%;overflow:hidden;font-family:var(--sans)}
+  #stage>*{position:absolute}
+  /* phase navigation rail (touch targets) */
+  #nav{left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:6px;z-index:14}
+  .ph{width:168px;padding:12px 0 9px;text-align:center;cursor:pointer;user-select:none;position:relative;
+    font:600 10px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gray);
+    background:var(--card);border:1px solid rgba(150,165,185,.35);outline:1px solid rgba(255,255,255,.85);border-radius:12px;
+    box-shadow:var(--bezel);
+    transition:transform .12s, box-shadow .12s, color .2s, outline-color .2s}
+  .ph:before{content:"";position:absolute;left:10px;right:10px;top:4px;height:3px;
+    background:rgba(150,165,185,.4);transition:all .2s}
+  .ph:hover{outline-color:rgba(255,255,255,1);color:#4c5766}
+  .ph b{display:block;font:600 14px var(--sans);color:var(--ink);letter-spacing:.16em;margin-bottom:2px}
+  .ph.on{color:#2e3947;outline-color:rgba(255,255,255,1)}
+  .ph.on:before{background:var(--violet);box-shadow:0 0 8px rgba(111,147,196,.7);
+    animation:ledOn .5s both}
+  .ph.on b{color:#fff}
+  /* mission director: big decision CTA + alert flash + mission clock */
+  #cta{left:50%;bottom:92px;transform:translateX(-50%);z-index:15;cursor:pointer;user-select:none;
+    min-width:390px;text-align:center;padding:13px 36px 15px;background:var(--card);
+    border:1px solid rgba(150,165,185,.6);box-shadow:var(--bezel);
+    clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);
+    transition:opacity .45s, transform .45s, border-color .3s}
+  #cta .s{font:600 8.5px var(--sans);letter-spacing:.3em;color:var(--gray);text-transform:uppercase;margin-bottom:4px}
+  #cta .l{font:700 15px var(--sans);letter-spacing:.26em;color:var(--ink);text-transform:uppercase}
+  #cta.off{opacity:0;pointer-events:none;transform:translate(-50%,12px)}
+  #cta.armed{animation:ctaPulse 1.5s ease-in-out infinite}
+  #cta:active{transform:translate(-50%,1px);filter:brightness(.96)}
+  #cta.danger{border-color:rgba(192,125,110,.85)}
+  #cta.danger .l{color:#c9857a}
+  @keyframes ctaPulse{0%,100%{border-color:rgba(150,165,185,.95)}50%{border-color:rgba(150,165,185,.25)}}
+  @keyframes ctaPulseD{0%,100%{border-color:rgba(255,255,255,.75)}50%{border-color:rgba(255,255,255,.16)}}
+  body.dark #cta{background:#0e0f12;box-shadow:none;border-color:rgba(255,255,255,.28)}
+  body.dark #cta.armed{animation-name:ctaPulseD}
+  body.dark #cta.danger{border-color:rgba(201,133,122,.85)}
+  #alertfx{position:fixed;inset:0;pointer-events:none;z-index:24;opacity:0;
+    background:radial-gradient(120% 100% at 50% 50%, transparent 52%, rgba(255,255,255,.32) 100%)}
+  #alertfx.go{animation:alertFlash .55s ease-out 3}
+  @keyframes alertFlash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+  #mclock{position:absolute;right:12px;top:7px;font:8px var(--sans);letter-spacing:.2em;color:var(--gray)}
+  #phasehint{left:50%;bottom:172px;transform:translateX(-50%);z-index:14;pointer-events:none;
+    font:600 11px var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--violet);
+    text-shadow:0 0 10px rgba(53,224,216,.55);white-space:nowrap}
+  /* domain chips: pill toggles */
+  #domains{right:26px;top:20px;display:flex;gap:6px;z-index:14}
+  .dom{padding:9px 14px 8px 26px;cursor:pointer;user-select:none;font:700 10px var(--mono);
+    letter-spacing:.2em;color:var(--gray);border:1px solid rgba(150,165,185,.35);outline:1px solid rgba(255,255,255,.85);
+    border-radius:12px;background:var(--card);position:relative;box-shadow:var(--bezel);
+    transition:transform .12s, box-shadow .12s, color .2s, outline-color .2s}
+  .dom:before{content:"";position:absolute;left:10px;top:50%;transform:translateY(-50%);
+    width:8px;height:8px;border-radius:1px;background:rgba(150,165,185,.4);transition:all .2s}
+  .dom.on{color:#2e3947;outline-color:rgba(255,255,255,1)}
+  .dom.on:before{background:var(--violet);box-shadow:0 0 7px rgba(111,147,196,.7);animation:ledOn .5s both}
+  /* time scrubber */
+  #scrub{left:50%;bottom:120px;margin-left:-390px;width:780px;z-index:14;display:none;
+    padding:12px 20px 12px;background:var(--card);
+    border:1px solid rgba(150,165,185,.35);outline:1px solid rgba(255,255,255,.9);border-radius:12px;
+    box-shadow:var(--bezel);animation:fadeUp .4s both}
+  #scrub.show{display:block}
+  #scrub .lab{display:flex;justify-content:space-between;font:600 10px var(--sans);letter-spacing:.26em;
+    color:var(--violet);text-transform:uppercase;margin-bottom:6px}
+  #scrub svg{display:block;width:100%;height:34px;margin-bottom:4px;
+    background:
+      linear-gradient(rgba(120,140,170,.1) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(120,140,170,.1) 1px, transparent 1px);
+    background-size:37px 11px;border:1px solid rgba(150,165,185,.3)}
+  #scrub svg .act{fill:none;stroke:#4c5a6e;stroke-width:2}
+  #scrub svg .pred{fill:none;stroke:#8fa9cc;stroke-width:2;stroke-dasharray:5 5;
+    }
+  #scrub svg circle{fill:#6f93c4;filter:drop-shadow(0 1px 3px rgba(70,90,120,.4))}
+  #scrub input{width:100%;-webkit-appearance:none;height:6px;outline:none;border:1px solid rgba(150,165,185,.35);
+    background:linear-gradient(90deg,#c9d4e0,#9fb4cc);border-radius:4px}
+  #scrub input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:22px;cursor:pointer;
+    border-radius:6px;background:#ffffff;border:1px solid rgba(150,165,185,.35);
+    box-shadow:0 3px 8px rgba(70,90,120,.3)}
+  #scrub .scen{display:flex;gap:6px;margin-top:10px}
+  #scrub .scen div{flex:1;text-align:center;padding:8px 0;cursor:pointer;font:700 10px var(--mono);
+    letter-spacing:.26em;color:var(--gray);border:1px solid rgba(150,165,185,.35);outline:1px solid rgba(255,255,255,.85);
+    border-radius:12px;background:var(--card);box-shadow:var(--bezel);transition:all .15s}
+  #scrub .scen div.on{color:#fff;background:var(--violet);outline-color:var(--violet);
+    box-shadow:0 4px 14px rgba(111,147,196,.4)}
+  /* global-context inset */
+  #ctx{left:26px;bottom:196px;width:300px;z-index:13;display:none;border-radius:12px;overflow:hidden;
+    border:1px solid rgba(150,165,185,.35);outline:1px solid rgba(255,255,255,.9);box-shadow:var(--bezel);
+    background:#08110f;animation:fadeUp .4s both}
+  #ctx.show{display:block}
+  #ctx img{display:block;width:100%;height:auto;opacity:.85}
+  #ctx .vp{position:absolute;border:1.5px solid #ff5030;border-radius:3px;box-shadow:0 0 10px rgba(255,80,48,.8)}
+  #ctx .cap{position:absolute;left:0;right:0;top:0;padding:4px 10px;font:700 9px var(--mono);
+    letter-spacing:.28em;color:#3c4552;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(238,242,247,.7));
+    border-bottom:1px solid rgba(150,165,185,.3)}
+  /* studio ambiance: soft top light + gentle white vignette */
+  #fx{position:fixed;inset:0;pointer-events:none;z-index:9;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.35), transparent 22%),
+      radial-gradient(120% 100% at 50% 45%, transparent 62%, rgba(200,210,222,.35) 100%)}
+  #fx:after{content:"";position:absolute;inset:-40%;
+    background:linear-gradient(115deg, transparent 44%, rgba(255,255,255,.16) 50%, transparent 56%);
+    animation:sheen 16s linear infinite}
+  @keyframes sheen{from{transform:translateX(-30%)}to{transform:translateX(30%)}}
+  #app{position:fixed;inset:0}
+  canvas{display:block}
+  /* HUD frame + construction grid */
+  #frame{position:fixed;inset:8px;border:1px solid rgba(90,150,255,.22);pointer-events:none;z-index:5;
+    border-radius:8px;box-shadow:inset 0 0 70px rgba(30,90,220,.10)}
+  #frame:before{content:""}
+  #cols{position:fixed;inset:12px;pointer-events:none;z-index:4;background:
+    linear-gradient(90deg,transparent calc(25% - 1px),var(--line) calc(25% - 1px),var(--line) 25%,transparent 25%),
+    linear-gradient(90deg,transparent calc(50% - 1px),var(--line) calc(50% - 1px),var(--line) 50%,transparent 50%),
+    linear-gradient(90deg,transparent calc(75% - 1px),var(--line) calc(75% - 1px),var(--line) 75%,transparent 75%)}
+  #rulerX,#rulerY,.reg{display:none}
+  .reg{position:fixed;width:16px;height:16px;pointer-events:none;z-index:7}
+  .reg:before,.reg:after{content:"";position:absolute;background:var(--violet)}
+  .reg:before{left:50%;top:0;width:1px;height:100%}
+  .reg:after{top:50%;left:0;height:1px;width:100%}
+  #regTL{top:3px;left:3px}#regTR{top:3px;right:3px}#regBL{bottom:3px;left:3px}#regBR{bottom:3px;right:3px}
+  /* brand mark top-left + center banner (JD style) */
+  #brand{position:fixed;top:22px;left:32px;z-index:10;pointer-events:none}
+  #brand .t{font:700 19px/1.1 var(--sans);letter-spacing:.14em;color:#3c4552;
+    text-shadow:none}
+  #brand .t br{display:none}
+  #brand .t:after{content:""}
+  #brand .meta{font:10px/1.7 var(--sans);letter-spacing:.14em;margin-top:4px;text-transform:uppercase;color:var(--gray)}
+  #brandsub{display:inline-block;color:var(--violet);font-weight:600}
+  #banner{left:50%;top:12px;transform:translateX(-50%);z-index:10;pointer-events:none;
+    text-align:center;padding:9px 48px 10px;
+    background:var(--card);border:1px solid rgba(150,165,185,.35);outline:1px solid rgba(255,255,255,.9);
+    box-shadow:var(--bezel)}
+  #banner .bt{font:600 17px/1.25 var(--sans);letter-spacing:.22em;color:#3c4552;text-transform:uppercase}
+  #banner .bs{font:600 10px/1.5 var(--sans);letter-spacing:.34em;color:var(--violet);margin-top:2px;
+    text-transform:uppercase;animation:fadeUp .45s both}
+  #banner:after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:2px;
+    background:var(--grad)}
+  #banner:before{content:"OPS \\ 04";position:absolute;left:12px;top:7px;font:8px var(--sans);
+    letter-spacing:.2em;color:var(--gray)}
+  @keyframes subin{from{opacity:0;transform:translateX(-5px)}to{opacity:1;transform:none}}
+  @keyframes gl{0%,92.9%,100%{transform:none;opacity:1}93%{transform:translate(2px,-1px)}
+    94.6%{transform:translate(-2px,1px);opacity:.82}95.4%{transform:none;opacity:1}}
+  /* diagnostics: mechanical readout tiles */
+  #diag{position:fixed;left:26px;bottom:90px;z-index:10;pointer-events:none;
+    display:flex;flex-wrap:wrap;gap:5px;width:308px;white-space:normal}
+  .dt{width:70px;padding:6px 0 5px;text-align:center;background:var(--card);
+    border:1px solid rgba(150,165,185,.35);outline:1px solid rgba(255,255,255,.85);border-radius:12px;
+    box-shadow:var(--bezel)}
+  .dt .l{font:7.5px var(--mono);letter-spacing:.18em;color:var(--gray);text-transform:uppercase}
+  .dt .v{font:700 17px/1.1 var(--mono);color:var(--violet);letter-spacing:.04em;
+    text-shadow:none;margin-top:2px}
+  .dt.warn{outline-color:rgba(176,106,92,.8)}
+  .dt.warn .v{color:#b06a5c;text-shadow:none;animation:blink 1s steps(2) infinite}
+  #diag .c{animation:blink 1s steps(2) infinite}
+  @keyframes blink{50%{opacity:0}}
+  #hud{display:none}
+  #attr{position:fixed;right:30px;bottom:28px;font:9px var(--mono);letter-spacing:.05em;color:var(--gray);
+    pointer-events:none;opacity:0;transition:opacity .8s;z-index:7;text-transform:uppercase}
+  #loader{position:fixed;inset:0;display:flex;flex-direction:column;gap:20px;align-items:center;justify-content:center;
+    background:#030a0f;color:var(--violet);font:11px var(--mono);letter-spacing:.34em;text-transform:uppercase;z-index:30;
+    transition:opacity .9s;text-shadow:0 0 12px rgba(70,205,255,.6)}
+  #loader .ring{width:38px;height:38px;border:2px solid var(--violet);border-right-color:transparent;
+    box-shadow:0 0 18px rgba(60,190,255,.5);animation:spin 1s steps(8) infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  /* ---------- sharp chamfered "path" styling (sci-fi console) ---------- */
+  .ph,.dom,#scrub .scen div,.dt,#banner,#panel,#scrub,#ctx,#panel .sec h4,#panel .sev,#panel .dismiss{
+    border-radius:0 !important;outline:none !important}
+  .dom,.dt,#scrub .scen div,#panel .sec h4,#panel .sev,#panel .dismiss{
+    clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+  .ph{clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+  #banner{clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%,0 16px)}
+  #panel,#scrub{clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+  #ctx{clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+  .ph,.dom,.dt,#banner,#panel,#scrub,#scrub .scen div{border-width:1px;border-style:solid}
+  .ph,.dom{border-color:rgba(120,140,165,.55)}
+  #scrub input{border-radius:0}
+  #scrub input::-webkit-slider-thumb{border-radius:0;
+    clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px)}
+  #panel .x{border-radius:0}
+  body.dark .ph,body.dark .dom{border-color:rgba(90,110,135,.6)}
+  /* ---------- schematic blueprint skin (dark): white-on-black circuit style ---------- */
+  body.dark{
+    --paper:#0a0b0d; --ink:#e6e7e4; --gray:#84898e; --line:rgba(255,255,255,.07);
+    --violet:#dfe3e6; --lime:#c9857a;
+    --bl:#3a3f45; --deep:rgba(255,255,255,.05);
+    --grad:linear-gradient(90deg,#3c4045,#dfe3e6);
+    --card:#0e0f12;
+    --bezel:0 0 0 1px rgba(255,255,255,.05);
+  }
+  body.dark #stage{background:
+    radial-gradient(rgba(255,255,255,.055) 1px, transparent 1.4px),
+    linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.028) 1px, transparent 1px),
+    #0a0b0d;
+    background-size:26px 26px, 104px 104px, 104px 104px, 100% 100%}
+  body.dark .ph,body.dark .dom,body.dark .dt,body.dark #banner,body.dark #panel,
+  body.dark #scrub,body.dark #scrub .scen div{
+    background:#0e0f12;border-color:rgba(255,255,255,.17);box-shadow:none}
+  body.dark .ph:hover{color:#eef0f2;border-color:rgba(255,255,255,.35)}
+  body.dark .ph.on{color:#fff;border-color:rgba(255,255,255,.5)}
+  body.dark .ph.on:before{background:#fff;box-shadow:0 0 8px rgba(255,255,255,.8)}
+  body.dark .ph:before{background:rgba(255,255,255,.16)}
+  body.dark .ph:after{content:"";position:absolute;right:7px;top:7px;width:4px;height:4px;
+    border:1px solid rgba(255,255,255,.45);border-radius:50%}
+  body.dark .dom:before{border-radius:0;background:rgba(255,255,255,.22)}
+  body.dark .dom.on{color:#fff;border-color:rgba(255,255,255,.5)}
+  body.dark .dom.on:before{background:#fff;box-shadow:0 0 6px rgba(255,255,255,.8)}
+  body.dark .dt .v{color:#eef0f2;text-shadow:none}
+  body.dark .dt.warn{border-color:rgba(201,133,122,.7)}
+  body.dark #banner{box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+  body.dark #banner .bt{color:#f0f1f2}
+  body.dark #banner .bs{color:#b9bdc1}
+  body.dark #banner:after{background:linear-gradient(90deg,transparent,#dfe3e6 30%,#dfe3e6 70%,transparent)}
+  body.dark #frame{border-color:rgba(255,255,255,.15);box-shadow:none;border-radius:0}
+  body.dark .reg{display:block}
+  body.dark .reg:before,body.dark .reg:after{background:rgba(255,255,255,.55)}
+  body.dark #phasehint{color:#dfe3e6;text-shadow:0 0 8px rgba(255,255,255,.35)}
+  body.dark #brand .t{color:#f0f1f2}
+  body.dark #brandsub{color:#c6cacd}
+  body.dark #panel{border-color:rgba(255,255,255,.2)}
+  body.dark #panel .sec h4{background:#131418;border-color:rgba(255,255,255,.14);color:#dfe3e6;box-shadow:none}
+  body.dark #panel .sec h4:before{background:#fff;box-shadow:0 0 5px rgba(255,255,255,.7)}
+  body.dark #panel .sub{color:#9da2a6}
+  body.dark #scrub .lab{color:#cfd3d6}
+  body.dark #scrub svg{background:
+    linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+    background-size:37px 11px;border-color:rgba(255,255,255,.14)}
+  body.dark #scrub svg .act{stroke:#e6e7e4}
+  body.dark #scrub svg .pred{stroke:#8a8f94}
+  body.dark #scrub svg circle{fill:#fff}
+  body.dark #scrub input{background:#17181c;border-color:rgba(255,255,255,.18)}
+  body.dark #scrub input::-webkit-slider-thumb{background:#e6e7e4;border-color:transparent}
+  body.dark #scrub .scen div.on{color:#0a0b0d;background:#e6e7e4;border-color:#e6e7e4;box-shadow:none}
+  body.dark #fx{background:radial-gradient(120% 100% at 50% 45%, transparent 55%, rgba(0,0,0,.6) 100%)}
+  body.dark #fx:after{background:none}
+  body.dark #cols{opacity:.7}
+  body.dark #diag .dt{border-color:rgba(255,255,255,.14)}
+  body.dark #attr{color:#6f7479}
+  body.dark #loader{background:#070809;color:#dfe3e6;text-shadow:none}
+  body.dark #loader .ring{border-color:#dfe3e6;border-right-color:transparent;box-shadow:none}
+  /* ================================================================
+     COMMAND-FRAME LAYOUT — vertical mission spine, command bar, deco
+     ================================================================ */
+  /* vertical mission timeline, left edge */
+  #nav{left:26px;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;gap:9px;width:172px}
+  #nav:before{content:"";position:absolute;left:13px;top:-30px;bottom:-30px;width:1px;
+    background:linear-gradient(180deg,transparent,rgba(120,140,165,.45) 7%,rgba(120,140,165,.45) 93%,transparent)}
+  body.dark #nav:before{background:linear-gradient(180deg,transparent,rgba(255,255,255,.28) 7%,rgba(255,255,255,.28) 93%,transparent)}
+  .ph{width:100%;box-sizing:border-box;text-align:left;padding:9px 10px 8px 32px;
+    font:600 8.5px var(--sans);letter-spacing:.22em;
+    animation:navIn .55s cubic-bezier(.2,.8,.25,1) both}
+  .ph:nth-child(1){animation-delay:.05s}.ph:nth-child(2){animation-delay:.11s}
+  .ph:nth-child(3){animation-delay:.17s}.ph:nth-child(4){animation-delay:.23s}
+  .ph:nth-child(5){animation-delay:.29s}.ph:nth-child(6){animation-delay:.35s}
+  .ph:nth-child(7){animation-delay:.41s}.ph:nth-child(8){animation-delay:.47s}
+  @keyframes navIn{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+  .ph:before{left:9px;right:auto;top:50%;transform:translateY(-50%);width:8px;height:8px;border-radius:50%;
+    background:transparent;border:1px solid rgba(120,140,165,.65)}
+  body.dark .ph:before{border-color:rgba(255,255,255,.45);background:transparent}
+  .ph.on:before{background:var(--violet);border-color:var(--violet);
+    box-shadow:0 0 10px rgba(160,180,210,.9);animation:nodePing 1.6s ease-out infinite}
+  body.dark .ph.on:before{background:#fff;border-color:#fff;box-shadow:0 0 10px rgba(255,255,255,.9)}
+  @keyframes nodePing{0%{box-shadow:0 0 0 0 rgba(200,215,235,.55)}70%{box-shadow:0 0 0 9px rgba(200,215,235,0)}100%{box-shadow:0 0 0 0 rgba(200,215,235,0)}}
+  .ph b{display:inline;font:700 12.5px var(--sans);letter-spacing:.12em;margin-right:8px;vertical-align:-1px}
+  .ph:hover{transform:translateX(3px)}
+  .ph.on{transform:translateX(5px)}
+  .ph:active{transform:translateX(5px) translateY(1px) !important}
+  /* objective line under banner */
+  #phasehint{top:72px;bottom:auto;font-size:10px;opacity:.9}
+  /* command bar: objective + big action, bottom center */
+  #cta{bottom:26px;display:flex;align-items:stretch;gap:0;min-width:600px;padding:0;text-align:left}
+  #cta .s{flex:1;display:flex;align-items:center;padding:0 20px;margin:0;white-space:nowrap}
+  #cta .l{display:flex;align-items:center;padding:15px 28px;border-left:1px solid rgba(150,165,185,.4);
+    position:relative}
+  body.dark #cta .l{border-left-color:rgba(255,255,255,.22)}
+  #cta.armed .l{animation:lblGlow 1.5s ease-in-out infinite}
+  @keyframes lblGlow{0%,100%{text-shadow:0 0 12px rgba(255,255,255,.5)}50%{text-shadow:none}}
+  /* diagnostics: instrument strip bottom, clear of the spine */
+  #diag{left:236px;bottom:20px;width:auto;max-width:660px;gap:5px}
+  .dt{width:74px}
+  .dt .v{transition:color .3s}
+  /* context inset above the strip */
+  #ctx{left:236px;bottom:84px}
+  /* scrub sits above command bar */
+  #scrub{bottom:100px}
+  /* phase-change glitch pop */
+  @keyframes popg{0%{transform:translateX(-50%)}30%{transform:translateX(-50%) translate(2px,-1px)}
+    60%{transform:translateX(-50%) translate(-2px,1px);opacity:.85}100%{transform:translateX(-50%)}}
+  body.phasepop #banner{animation:popg .38s steps(2)}
+  /* ---------- ornament layer ---------- */
+  #deco{position:absolute;inset:0;pointer-events:none;z-index:6}
+  #deco i{position:absolute;display:block;font-style:normal}
+  .cb{width:22px;height:22px;border:1px solid rgba(120,140,165,.55)}
+  .cb.tl{top:10px;left:10px;border-right:none;border-bottom:none}
+  .cb.tr{top:10px;right:10px;border-left:none;border-bottom:none}
+  .cb.bl{bottom:10px;left:10px;border-right:none;border-top:none}
+  .cb.br{bottom:10px;right:10px;border-left:none;border-top:none}
+  body.dark .cb{border-color:rgba(255,255,255,.4)}
+  .ruler{height:5px;width:44%;left:28%;
+    background:repeating-linear-gradient(90deg, rgba(120,140,165,.5) 0 1px, transparent 1px 9px)}
+  .ruler.rt{top:8px}.ruler.rb{bottom:8px}
+  body.dark .ruler{background:repeating-linear-gradient(90deg, rgba(255,255,255,.35) 0 1px, transparent 1px 9px)}
+  .sidetx{font:600 8px var(--mono);letter-spacing:.42em;color:var(--gray);opacity:.55;
+    writing-mode:vertical-rl;white-space:nowrap}
+  .sidetx.stl{left:8px;top:80px;transform:rotate(180deg)}
+  .sidetx.str{right:8px;bottom:80px}
+  .trace{top:44px;width:190px;border-top:1px dashed rgba(120,140,165,.5)}
+  .trace.trL{left:calc(50% - 520px)}
+  .trace.trR{right:calc(50% - 520px)}
+  .trace:after{content:"";position:absolute;top:-3px;width:5px;height:5px;border-radius:50%;
+    background:rgba(120,140,165,.8)}
+  .trace.trL:after{left:-4px}
+  .trace.trR:after{right:-4px}
+  body.dark .trace{border-top-color:rgba(255,255,255,.3)}
+  body.dark .trace:after{background:rgba(255,255,255,.7)}
+  .ctaw{bottom:50px;width:120px;height:1px;background:linear-gradient(90deg,transparent,rgba(120,140,165,.6))}
+  .ctaw.cl{left:calc(50% - 452px)}
+  .ctaw.cr{right:calc(50% - 452px);transform:scaleX(-1)}
+  body.dark .ctaw{background:linear-gradient(90deg,transparent,rgba(255,255,255,.4))}
+  .sweep{inset:-30%;width:auto;height:auto;opacity:.5;
+    background:conic-gradient(from 0deg at 50% 50%, transparent 0 348deg, rgba(120,140,170,.10) 356deg, transparent 360deg);
+    animation:sweepRot 26s linear infinite}
+  body.dark .sweep{background:conic-gradient(from 0deg at 50% 50%, transparent 0 348deg, rgba(255,255,255,.06) 356deg, transparent 360deg)}
+  @keyframes sweepRot{to{transform:rotate(360deg)}}
+  /* banner: animated underline + side glow */
+  #banner:after{background:linear-gradient(90deg,transparent, var(--violet) 30%, var(--violet) 70%, transparent);
+    background-size:220% 100%;animation:underSweep 5s ease-in-out infinite}
+  @keyframes underSweep{0%,100%{background-position:0% 0}50%{background-position:100% 0}}
+  /* intel panel: cascade + left rules on sections */
+  #panel .sec{border-left:1px solid rgba(150,165,185,.3);padding-left:10px}
+  body.dark #panel .sec{border-left-color:rgba(255,255,255,.14)}
+  #panel .sec h4{position:relative;overflow:hidden}
+  #panel .sec h4:after{content:"";position:absolute;right:8px;top:50%;width:34px;height:1px;
+    background:repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 5px);opacity:.4}
+  /* ---------- world-anchored detail pop-ups ---------- */
+  #pops{position:absolute;inset:0;pointer-events:none;z-index:13}
+  .pop{position:absolute;min-width:148px;transform:translate(-50%,calc(-100% - 18px)) translateY(6px);
+    background:var(--card);border:1px solid rgba(150,165,185,.5);box-shadow:var(--bezel);
+    clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
+    padding:7px 11px 8px;opacity:0;transition:opacity .4s, transform .45s cubic-bezier(.2,.8,.25,1)}
+  .pop.on{opacity:1;transform:translate(-50%,calc(-100% - 18px))}
+  .pop h5{margin:0 0 4px;font:700 8px var(--sans);letter-spacing:.28em;color:var(--violet);
+    text-transform:uppercase;border-bottom:1px solid rgba(150,165,185,.35);padding-bottom:4px}
+  .pop .r{font:600 8.5px var(--mono);letter-spacing:.12em;color:var(--ink);
+    text-transform:uppercase;line-height:1.75;white-space:nowrap}
+  .pop .r em{font-style:normal;color:var(--gray);margin-right:8px}
+  .pop .stem{position:absolute;left:50%;bottom:-17px;width:1px;height:17px;
+    background:rgba(150,165,185,.7)}
+  .pop .stem:after{content:"";position:absolute;left:-2.5px;bottom:-3px;width:6px;height:6px;
+    border-radius:50%;background:var(--violet);box-shadow:0 0 8px rgba(160,180,215,.9)}
+  body.dark .pop{background:rgba(12,13,16,.92);border-color:rgba(255,255,255,.28);box-shadow:none}
+  body.dark .pop .stem{background:rgba(255,255,255,.5)}
+  body.dark .pop .stem:after{background:#fff;box-shadow:0 0 8px rgba(255,255,255,.9)}
+  /* ---------- glassmorphic pass + collision-free layout ---------- */
+  .ph,.dom,.dt,#banner,#panel,#scrub,#cta,#scrub .scen div,.pop,#panel .sec h4,#panel .dismiss{
+    background:rgba(255,255,255,.40);
+    -webkit-backdrop-filter:blur(16px) saturate(1.3);
+    backdrop-filter:blur(16px) saturate(1.3);
+    border-color:rgba(255,255,255,.6);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.65), 0 10px 30px rgba(70,90,120,.10)}
+  body.dark .ph,body.dark .dom,body.dark .dt,body.dark #banner,body.dark #panel,
+  body.dark #scrub,body.dark #cta,body.dark #scrub .scen div,body.dark .pop,
+  body.dark #panel .sec h4,body.dark #panel .dismiss{
+    background:rgba(15,17,22,.52);
+    -webkit-backdrop-filter:blur(16px) saturate(1.15);
+    backdrop-filter:blur(16px) saturate(1.15);
+    border-color:rgba(255,255,255,.22);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
+  body.dark .ph.on{border-color:rgba(255,255,255,.55)}
+  body.dark #cta{background:rgba(15,17,22,.6)}
+  /* instrument strip → bottom right, clear of the command bar */
+  #diag{left:auto;right:26px;bottom:20px;justify-content:flex-end;max-width:560px}
+  #attr{right:26px;bottom:82px}
+  /* context inset tucks under the spine, clear of everything */
+  #ctx{left:214px;bottom:24px}
+  /* intel sheet: mechanical bay */
+  #panel{position:fixed;right:26px;top:76px;width:312px;max-height:calc(100% - 220px);overflow:auto;
+    background:var(--card);
+    border:1px solid rgba(150,165,185,.35);outline:1px solid rgba(255,255,255,.9);color:var(--ink);font:11px var(--mono);
+    padding:16px 18px 18px;z-index:20;border-radius:12px;
+    box-shadow:var(--bezel);
+    opacity:0;transform:translateX(18px);visibility:hidden;pointer-events:none;
+    transition:opacity .38s cubic-bezier(.2,.8,.25,1),transform .38s cubic-bezier(.2,.8,.25,1),visibility 0s linear .38s}
+  #panel.open{opacity:1;transform:none;visibility:visible;pointer-events:auto;
+    transition:opacity .38s cubic-bezier(.2,.8,.25,1),transform .38s cubic-bezier(.2,.8,.25,1),visibility 0s}
+  #panel h3{margin:4px 0 4px;font:700 18px/1.2 var(--mono);letter-spacing:.08em;
+    color:#3c4552;text-transform:uppercase}
+  #panel .sub{color:var(--violet);font:700 9px var(--mono);letter-spacing:.24em;text-transform:uppercase}
+  #panel .sev{display:inline-block;margin-top:8px;padding:5px 14px;font:700 9.5px var(--mono);
+    letter-spacing:.24em;color:#ffd9cf;border-radius:12px;border:1px solid rgba(150,165,185,.35);
+    outline:1px solid rgba(255,255,255,.9);background:linear-gradient(180deg,#c98d80,#b06a5c);color:#fff;
+    box-shadow:var(--bezel);animation:blink 2.4s steps(2) infinite}
+  #panel .sec{margin-top:14px;animation:fadeUp .45s both}
+  #panel .sec:nth-of-type(2){animation-delay:.06s}
+  #panel .sec:nth-of-type(3){animation-delay:.12s}
+  #panel .sec:nth-of-type(4){animation-delay:.18s}
+  #panel .sec h4{margin:0 0 8px;font:700 10px var(--sans);letter-spacing:.28em;color:#3c4552;
+    padding:6px 10px;border-radius:12px;text-transform:uppercase;position:relative;
+    background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(238,242,247,.7));border:1px solid rgba(150,165,185,.35);
+    outline:1px solid rgba(255,255,255,.85);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+  #panel .sec h4:before{content:"";display:inline-block;width:7px;height:7px;margin-right:8px;
+    background:var(--violet);box-shadow:0 0 6px rgba(111,147,196,.6)}
+  #panel table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  #panel td{padding:3px 0;color:var(--gray);font:700 10px var(--mono);text-transform:uppercase;letter-spacing:.06em}
+  #panel td:last-child{text-align:right;color:#3c4552}
+  #panel .bar{height:7px;background:rgba(150,170,195,.25);margin:3px 0 9px;border:1px solid rgba(150,165,185,.35);overflow:hidden;border-radius:4px;
+    box-shadow:inset 0 1px 2px rgba(70,90,120,.25)}
+  #panel .bar i{display:block;height:100%;background:
+    var(--grad);
+    box-shadow:none;transition:width .7s cubic-bezier(.2,.8,.25,1)}
+  #panel .x{position:absolute;top:10px;right:16px;cursor:pointer;color:var(--gray);font-size:16px;line-height:1;
+    transition:color .2s}
+  #panel .x:hover{color:#fff}
+  #panel .dismiss{margin-top:14px;width:100%;box-sizing:border-box;padding:11px 0;text-align:center;cursor:pointer;
+    color:var(--ink);font:700 10px var(--sans);letter-spacing:.28em;text-transform:uppercase;
+    border:1px solid rgba(150,165,185,.6);background:var(--card);
+    transition:transform .12s, border-color .2s, filter .15s}
+  #panel .dismiss:hover{filter:brightness(1.08);border-color:rgba(150,165,185,.95)}
+  body.dark #panel .dismiss{background:#131418;border-color:rgba(255,255,255,.3);color:#eef0f2}
+  body.dark #panel .dismiss:hover{border-color:rgba(255,255,255,.65)}
+  #panel #approveBtn{border-color:rgba(192,125,110,.85);color:#c9857a;
+    animation:ctaPulse 1.6s ease-in-out infinite;animation-name:none}
+  body.dark #panel #approveBtn{border-color:rgba(201,133,122,.85);color:#c9857a;background:#171214}
+</style>
+</head>
+<body>
+<div id="stage">
+<div id="app"></div>
+<div id="fx"></div>
+<div id="cols"></div>
+<div id="frame"></div>
+<div id="rulerX"></div><div id="rulerY"></div>
+<div class="reg" id="regTL"></div><div class="reg" id="regTR"></div>
+<div class="reg" id="regBL"></div><div class="reg" id="regBR"></div>
+<div id="brand">
+  <div class="t">ORBITAL<span style="color:var(--violet)">OS</span></div>
+  <div class="meta">GEO.SURVEILLANCE&nbsp;&nbsp;<span id="brandsub">/ live earth</span></div>
+</div>
+<div id="banner">
+  <div class="bt">Intelligent Orbital Operations Console</div>
+  <div class="bs" id="bannerSub">GLOBAL WATCH</div>
+  <span id="mclock"></span>
+</div>
+<div id="cta" class="off"><div class="s"></div><div class="l"></div></div>
+<div id="alertfx"></div>
+<div id="deco">
+  <i class="cb tl"></i><i class="cb tr"></i><i class="cb bl"></i><i class="cb br"></i>
+  <i class="ruler rt"></i><i class="ruler rb"></i>
+  <i class="sidetx stl">ORBITALOS&nbsp;//&nbsp;WATCHDECK&nbsp;04&nbsp;·&nbsp;GEO.SURV</i>
+  <i class="sidetx str">REV&nbsp;4.7&nbsp;·&nbsp;BUILD&nbsp;2209&nbsp;·&nbsp;TABLE-1920&nbsp;·&nbsp;CLASS&nbsp;B</i>
+  <i class="trace trL"></i><i class="trace trR"></i>
+  <i class="ctaw cl"></i><i class="ctaw cr"></i>
+  <i class="sweep"></i>
+</div>
+<div id="pops"></div>
+<div id="diag">BOOT&hellip;</div>
+<div id="hud">drag to rotate &middot; scroll to zoom to town level &middot; double-click to dive</div>
+<div id="attr">map data &copy; OpenStreetMap contributors &copy; CARTO</div>
+<div id="loader"><div class="ring"></div><div id="loadtxt">initialising mission table</div></div>
+<div id="panel"></div>
+<div id="domains">
+  <div class="dom on" data-d="space">SPACE</div>
+  <div class="dom on" data-d="sea">SEA</div>
+  <div class="dom on" data-d="net">NETWORK</div>
+  <div class="dom" id="themeBtn">DARK</div>
+</div>
+<div id="ctx"><img><div class="vp"></div><div class="cap">GLOBAL CONTEXT</div></div>
+<div id="scrub">
+  <div class="lab"><span id="scrubL">FORECAST</span><span id="scrubV">T+00 MIN</span></div>
+  <svg id="spark" viewBox="0 0 740 34" preserveAspectRatio="none">
+    <path class="pred" id="sparkP" d=""></path>
+    <path class="act" id="sparkA" d=""></path>
+    <circle id="sparkDot" r="4" cx="0" cy="17"></circle>
+  </svg>
+  <input type="range" min="0" max="60" value="0" id="scrubR">
+  <div class="scen" id="scenRow">
+    <div class="on" data-s="A">SCENARIO A</div><div data-s="B">SCENARIO B</div>
+  </div>
+</div>
+<div id="phasehint"></div>
+<div id="nav"></div>
+</div>
+
+<script>
+  window.addEventListener('error', function(){
+    var t = document.getElementById('loadtxt');
+    if (t && document.getElementById('loader').style.opacity !== '0')
+      t.textContent = 'network needed to load 3d libraries & maps';
+  }, true);
+</script>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+
+/* ================= config ================= */
+const R        = 100;                 // globe radius (1 unit ≈ 63.7 km)
+const MAX_Z    = 15;                  // deepest map-tile zoom (street/town detail)
+const SPLIT_PX = 340;                 // screen px before a tile subdivides
+const RETINA   = (window.devicePixelRatio || 1) > 1.5;
+const SUB      = ['a','b','c','d'];
+const tileURL  = t => `https://${SUB[(t.x + t.y) % 4]}.basemaps.cartocdn.com/dark_nolabels/${t.z}/${t.x}/${t.y}${RETINA ? '@2x' : ''}.png`;
+
+/* ================= CMS config (editable from cms.html) ================= */
+const CMS_DEFAULTS = {
+  dark: 1, accent: '#7fa3d4',
+  hud: { diag: 1, deco: 1, hint: 1, clock: 1, watchPanel: 1 },
+  txt: { banner: 'Intelligent Orbital Operations Console', watch: 'GLOBAL WATCH',
+         sideL: 'ORBITALOS // WATCHDECK 04 · GEO.SURV', sideR: 'REV 4.7 · BUILD 2209 · TABLE-1920 · CLASS B' },
+  anim: { rippleAmp: 7.2, rippleSpeed: 0.5, bumpAmp: 9.5, punchAmp: 13, bumpRad: 0.075,
+          countryLift: 2.4, autoRot: 0.07, bloom: 0.16, dof: 1, detectDelay: 7,
+          slowmo: 2.4, scrubSpeed: 13, sweepDur: 26 },
+  hotspots: []
+};
+function cmsMerge(d, o){
+  if (!o) return JSON.parse(JSON.stringify(d));
+  const r = Array.isArray(d) ? (Array.isArray(o) ? o : d) : { ...d };
+  if (!Array.isArray(d)) for (const k of Object.keys(d))
+    r[k] = (typeof d[k] === 'object' && d[k] !== null && !Array.isArray(d[k]))
+      ? cmsMerge(d[k], o[k]) : (o[k] !== undefined ? o[k] : d[k]);
+  if (o.hotspots) r.hotspots = o.hotspots;
+  return r;
+}
+let CFG = cmsMerge(CMS_DEFAULTS, (() => { try { return JSON.parse(localStorage.getItem('mtcms')); } catch (e) { return null; } })());
+
+/* ================= renderer / scene ================= */
+/* fixed 1920×900 table stage, scaled to the physical display */
+const STAGE_W = 1920, STAGE_H = 900;
+const stageEl = document.getElementById('stage');
+function fitStage(){
+  const s = Math.min(innerWidth / STAGE_W, innerHeight / STAGE_H);
+  stageEl.style.transform = `translate(-50%,-50%) scale(${s})`;
+}
+fitStage();
+
+const container = document.getElementById('app');
+const renderer  = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+renderer.setSize(STAGE_W, STAGE_H);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+const AF = renderer.capabilities.getMaxAnisotropy();
+/* pointer → stage-space NDC (works under CSS scaling) */
+function evNDC(e){
+  const r = renderer.domElement.getBoundingClientRect();
+  return [ (e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1 ];
+}
+
+const scene  = new THREE.Scene();
+scene.background = new THREE.Color(0xe7ebf0);   // deep teal-black glass
+
+const camera = new THREE.PerspectiveCamera(45, STAGE_W / STAGE_H, 0.05, 4000);
+
+/* helpers: lat/lon (radians) -> position matching equirect sphere UVs */
+function llToV(latRad, lonRad, r, out = new THREE.Vector3()) {
+  const phi = Math.PI / 2 - latRad, th = lonRad + Math.PI;
+  return out.set(-r * Math.sin(phi) * Math.cos(th), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(th));
+}
+const llDeg = (lat, lon, r) => llToV(lat * Math.PI / 180, lon * Math.PI / 180, r);
+const MERC  = m => Math.atan(Math.sinh(Math.PI * m));   // mercator y [-1,1] -> lat rad
+
+/* start over the Gulf like the reference artwork — or deep-link: ?lat=25.2&lon=55.27&alt=0.002 (alt = fraction of earth radius) */
+{
+  const q = new URLSearchParams(location.search);
+  const qlat = parseFloat(q.get('lat')), qlon = parseFloat(q.get('lon')), qalt = parseFloat(q.get('alt'));
+  if (isFinite(qlat) && isFinite(qlon))
+    camera.position.copy(llDeg(qlat, qlon, R * (1 + (isFinite(qalt) ? Math.max(qalt, 0.0013) : 0.02))));
+  else
+    camera.position.copy(llDeg(18, 48, R * 3.3));
+  if (q.get('freeze')) queueMicrotask(() => { controls.enabled = false; controls.autoRotate = false; });
+  const tp = parseFloat(q.get('tp'));
+  if (isFinite(tp)) window.__threatP = tp;
+}
+
+/* cinematic post: real bloom */
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bokehPass = new BokehPass(scene, camera, { focus: 140, aperture: 0.00005, maxblur: 0.0 });
+composer.addPass(bokehPass);
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(STAGE_W, STAGE_H), 0.16, 0.4, 0.85);
+composer.addPass(bloomPass);
+composer.addPass(new OutputPass());
+composer.setSize(STAGE_W, STAGE_H);
+const _camPrev = new THREE.Vector3();
+let camBlur = 0;
+const NODOF = new URLSearchParams(location.search).has('nodof');
+bokehPass.enabled = !NODOF;
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.enablePan     = false;
+controls.minDistance   = R * 1.0013;   // ≈ 8 km altitude — town level
+controls.maxDistance   = R * 5;
+controls.zoomSpeed     = 0.9;
+controls.autoRotate    = true;
+
+/* ================= loading ================= */
+const loader   = document.getElementById('loader');
+function hideLoader(){ loader.style.opacity = '0'; setTimeout(() => loader.style.display = 'none', 1000); }
+setTimeout(hideLoader, 9000); // never trap the user
+
+/* bake the flat motion-graphic map from source imagery (CPU = predictable pixels) */
+const placeholderTex = new THREE.DataTexture(new Uint8Array([212, 217, 224, 255]), 1, 1);
+placeholderTex.needsUpdate = true;
+const loadImg = src => new Promise((res, rej) => {
+  const i = new Image(); i.crossOrigin = 'anonymous';
+  i.onload = () => res(i); i.onerror = rej; i.src = src;
+});
+Promise.all([
+  loadImg('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg'),
+  loadImg('https://unpkg.com/three-globe/example/img/earth-night.jpg')
+]).then(([dayI, nightI]) => {
+  const W = 2048, H = 1024;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.drawImage(dayI,   0, 0, W, H); const D = x.getImageData(0, 0, W, H).data;
+  x.drawImage(nightI, 0, 0, W, H); const N = x.getImageData(0, 0, W, H).data;
+  const out = x.createImageData(W, H), O = out.data;
+  const land = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) {                 // land mask: ocean is bluer than land
+    const j = i * 4;
+    land[i] = 1 - Math.min(Math.max((D[j + 2] - D[j] - 2) / 6, 0), 1);
+  }
+  for (let p = 0; p < W * H; p++) {
+    const j = p * 4, lf = land[p];
+    const xr = p % W, yr = (p / W) | 0;
+    const lR = land[yr * W + Math.min(xr + 1, W - 1)];
+    const lD = land[Math.min(yr + 1, H - 1) * W + xr];
+    const edge = Math.min((Math.abs(lf - lR) + Math.abs(lf - lD)) * 1.5, 1);   // coastline ink stroke
+    const nl = 0.299 * N[j] + 0.587 * N[j + 1] + 0.114 * N[j + 2];
+    const L  = Math.min(Math.max((nl - 58) / 65, 0), 1) * 0.8;                 // city specks → violet
+    /* cinematic teal: dark glass ocean, steel land, cyan coasts, glowing cyan cities */
+    let R = 206 - 10 * lf, G = 211 - 9 * lf, B = 218 - 7 * lf;
+    R = R * (1 - edge) + 112 * edge; G = G * (1 - edge) + 126 * edge; B = B * (1 - edge) + 144 * edge;
+    R = R * (1 - L) + 120 * L; G = G * (1 - L) + 142 * L; B = B * (1 - L) + 176 * L;
+    O[j] = Math.min(255, R); O[j + 1] = Math.min(255, G); O[j + 2] = Math.min(255, B); O[j + 3] = 255;
+  }
+  x.putImageData(out, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = AF;
+  globeMat.uniforms.tMap.value = t;
+  const mimg = x.createImageData(W, H);                      // land/sea mask for ocean effects
+  for (let i = 0; i < W * H; i++) {
+    const j = i * 4, v = Math.round(255 * land[i]);
+    mimg.data[j] = mimg.data[j + 1] = mimg.data[j + 2] = v; mimg.data[j + 3] = 255;
+  }
+  const mc = document.createElement('canvas'); mc.width = W; mc.height = H;
+  mc.getContext('2d').putImageData(mimg, 0, 0);
+  const mt = new THREE.CanvasTexture(mc);
+  mt.anisotropy = AF;
+  globeMat.uniforms.tMask.value = mt;
+  elevReady.then(() => buildVoxels(land, N, W, H));   // relief data first, then the cube globe
+  try {                                                       // global-context inset backdrop
+    const sc = document.createElement('canvas'); sc.width = 600; sc.height = 300;
+    sc.getContext('2d').drawImage(c, 0, 0, 600, 300);
+    document.querySelector('#ctx img').src = sc.toDataURL('image/jpeg', 0.75);
+  } catch (e) {}
+  hideLoader();
+}).catch(() => {});
+
+/* ================= globe (night lights + terrain + graticule + rim) ================= */
+const globeVert = /* glsl */`
+  varying vec2 vUv; varying vec3 vN; varying vec3 vPos;
+  void main(){
+    vUv = uv;
+    vN  = normalize(normalMatrix * normal);
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vPos = mv.xyz;
+    gl_Position = projectionMatrix * mv;
+  }`;
+const globeFrag = /* glsl */`
+  uniform sampler2D tMap; uniform sampler2D tMask; uniform float uGrid; uniform float uTileOp; uniform float uTime;
+  uniform float uDark;
+  varying vec2 vUv; varying vec3 vN; varying vec3 vPos;
+  void main(){
+    vec3 col = texture2D(tMap, vUv).rgb;                      // pre-baked teal-glass map
+    col = mix(col, vec3(0.62, 0.655, 0.695), uTileOp * 0.9); // dark under map tiles (hides seams)
+    float hideT = 1.0 - uTileOp;
+    float ocean = 1.0 - texture2D(tMask, vUv).r;
+    /* light mode: deeper, darker seas */
+    col = mix(col, col * vec3(0.825, 0.850, 0.885), ocean * (1.0 - uDark) * hideT);
+    /* reflective sea: moving specular glint + broad sheen */
+    vec3 V = normalize(-vPos);
+    vec3 Nn = normalize(vN);
+    float shim = sin(vUv.x * 46.0 + uTime * 0.9) * sin(vUv.y * 24.0 - uTime * 0.6)
+               + 0.5 * sin(vUv.x * 90.0 - uTime * 1.4);
+    vec3 Np = normalize(Nn + vec3(shim * 0.010, shim * 0.008, 0.0));
+    vec3 Lg = normalize(vec3(-0.45, 0.55, 0.72));
+    vec3 Hh = normalize(Lg + V);
+    float spec = pow(max(dot(Np, Hh), 0.0), 70.0) * 0.30
+               + pow(max(dot(Nn, Hh), 0.0), 8.0) * 0.045;
+    col += vec3(0.98, 0.99, 1.0) * spec * ocean * hideT;
+    /* construction-line grid on the seas */
+    vec2 gg = fract(vUv * vec2(140.0, 70.0)) - 0.5;
+    float dg  = min(abs(gg.x), abs(gg.y));
+    float fw2 = fwidth(dg) * 1.5 + 1e-4;
+    float fine = 1.0 - smoothstep(0.0, fw2, dg);
+    float wave = 0.55 + 0.45 * sin(6.2832 * (vUv.x * 6.0 - vUv.y * 3.0) - uTime * 0.9);
+    col = mix(col, vec3(0.585, 0.620, 0.660), fine * ocean * (0.30 + 0.5 * wave * wave) * hideT);
+    float dInt = length(gg);
+    float dot2 = 1.0 - smoothstep(0.05, 0.11, dInt);
+    float tw = 0.5 + 0.5 * sin(uTime * 1.3 + vUv.x * 83.0 + vUv.y * 47.0);
+    col = mix(col, vec3(0.545, 0.580, 0.625), dot2 * ocean * 0.55 * tw * hideT);
+    vec2 gv  = abs(fract(vUv * vec2(36.0, 18.0)) - 0.5);      // 10° graticule
+    float gm = min(gv.x, gv.y);
+    float fw = fwidth(gm) * 1.6 + 1e-4;
+    float line = 1.0 - smoothstep(0.0, fw, gm);
+    float hide = 1.0 - uTileOp;                               // map tiles cover the globe
+    col = mix(col, vec3(0.570, 0.605, 0.645), line * 0.6 * uGrid * hide);
+    float fr = pow(1.0 - max(dot(Nn, V), 0.0), 7.0);          // cyan glass rim
+    col = mix(col, vec3(0.44, 0.49, 0.55), fr * 0.55 * hide);
+    /* dark theme: luminance inversion onto a cool slate — deep sea, glowing coasts */
+    float dl = dot(col, vec3(0.299, 0.587, 0.114));
+    float dv = 0.010 + pow(1.0 - dl, 3.0) * 0.40;             // gamma-aware: deep slate, coasts glow
+    vec3 dcol = dv * vec3(0.80, 0.89, 1.06);
+    dcol += vec3(0.10, 0.13, 0.18) * fr * hide;               // rim glows in the dark
+    col = mix(col, dcol, uDark);
+    gl_FragColor = vec4(col, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;
+const maskPlaceholder = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+maskPlaceholder.needsUpdate = true;
+const globeMat = new THREE.ShaderMaterial({
+  uniforms: { tMap: { value: placeholderTex }, tMask: { value: maskPlaceholder },
+              uGrid: { value: 1 }, uTileOp: { value: 0 }, uTime: { value: 0 }, uDark: { value: 0 } },
+  vertexShader: globeVert, fragmentShader: globeFrag
+});
+const globe = new THREE.Mesh(new THREE.SphereGeometry(R, 128, 96), globeMat);
+scene.add(globe);
+const earthGroup = new THREE.Group();  // holds streamed map tiles
+scene.add(earthGroup);
+
+/* ================= starfield ================= */
+{
+  const N = 2600, pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    const v = new THREE.Vector3(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1);
+    if (v.lengthSq() < 1e-4) v.set(1, 0, 0);
+    v.normalize().multiplyScalar(900 + Math.random() * 700);
+    pos.set([v.x, v.y, v.z], i * 3);
+    const b = 0.55 + Math.random() * 0.25;  // pale point-cloud
+    col.set([b, b * 1.01, b * 1.03], i * 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('color',    new THREE.BufferAttribute(col, 3));
+  const stars = new THREE.Points(g, new THREE.PointsMaterial({
+    size: 1.6, sizeAttenuation: false, vertexColors: true,
+    transparent: true, opacity: 0.35, depthWrite: false
+  }));
+  scene.add(stars);
+}
+
+/* ================= satellites & precessing orbits ================= */
+function makeSatTexture(){
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d');
+  x.save(); x.translate(64, 64);                                // cyan tech glyph
+  x.fillStyle = '#5d6b80'; x.fillRect(-5, -5, 10, 10);          // body
+  x.fillStyle = '#8b95a3'; x.fillRect(-24, -3, 15, 6); x.fillRect(9, -3, 15, 6); // panels
+  x.strokeStyle = '#5d6b80'; x.lineWidth = 2;
+  x.strokeRect(-24, -3, 15, 6); x.strokeRect(9, -3, 15, 6);
+  x.restore();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const satTex    = makeSatTexture();
+const orbitRoot = new THREE.Group(); scene.add(orbitRoot);
+const ORBITS = [
+  { r: 1.30, inc: 53, node:   0, sats: 3, speed: 0.050, prec:  0.0040 },
+  { r: 1.38, inc: 97, node:  70, sats: 2, speed: 0.042, prec: -0.0030 },
+  { r: 1.47, inc: 63, node: 150, sats: 2, speed: 0.036, prec:  0.0035 },
+  { r: 1.56, inc: 30, node: 220, sats: 2, speed: 0.030, prec: -0.0025 },
+  { r: 1.66, inc: 74, node: 300, sats: 2, speed: 0.026, prec:  0.0030 },
+  { r: 1.78, inc: 12, node:  40, sats: 1, speed: 0.020, prec:  0.0020 }
+];
+const sats = [];
+for (const o of ORBITS) {
+  const outer = new THREE.Group(); outer.rotation.y = THREE.MathUtils.degToRad(o.node);
+  const inner = new THREE.Group(); inner.rotation.x = THREE.MathUtils.degToRad(o.inc);
+  outer.add(inner); orbitRoot.add(outer);
+  o._outer = outer;
+  const rr = o.r * R, pts = [];
+  for (let i = 0; i <= 180; i++) {
+    const a = i / 180 * Math.PI * 2;
+    pts.push(new THREE.Vector3(Math.cos(a) * rr, 0, Math.sin(a) * rr));
+  }
+  const line = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineDashedMaterial({ color: 0x9aa6b6, transparent: true, opacity: 0.45,
+                                   dashSize: 4.5, gapSize: 3.2, depthWrite: false }));
+  line.computeLineDistances();
+  line.renderOrder = 50;
+  inner.add(line);
+  o._line = line;
+  for (let s = 0; s < o.sats; s++) {
+    const m  = new THREE.SpriteMaterial({ map: satTex, transparent: true, depthWrite: false });
+    const sp = new THREE.Sprite(m);
+    sp.scale.set(2.7, 2.7, 1); sp.renderOrder = 55;
+    inner.add(sp);
+    sats.push({ sp, m, rr, ang: Math.random() * Math.PI * 2 + s * (Math.PI * 2 / o.sats),
+                speed: o.speed, tw: Math.random() * 6.28 });
+  }
+}
+
+/* ================= radar: multi-layer transparent sphere shells ================= */
+const pingShellVert = /* glsl */`
+  varying vec3 vN; varying vec3 vV; varying vec2 vUv;
+  void main(){
+    vN = normalize(normalMatrix * normal);
+    vUv = uv;
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vV = normalize(-mv.xyz);
+    gl_Position = projectionMatrix * mv;
+  }`;
+const pingShellFrag = /* glsl */`
+  uniform float uT; uniform float uF; uniform float uL;
+  varying vec3 vN; varying vec3 vV; varying vec2 vUv;
+  void main(){
+    float fres = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 4.2);
+    float p = fract(uT);                              // pulse collapses inward, layer by layer
+    float flash = exp(-abs((1.0 - uL) - p) * 9.0) * (1.0 - p);
+    /* sharp vector cage: crisp parallels + meridians */
+    float py = abs(fract(vUv.y * 6.0) - 0.5);
+    float px = abs(fract(vUv.x * 8.0) - 0.5);
+    float wy = fwidth(vUv.y) * 6.0 * 0.9 + 1e-4;
+    float wx = fwidth(vUv.x) * 8.0 * 0.9 + 1e-4;
+    float cage = (1.0 - smoothstep(0.0, wy, py)) + (1.0 - smoothstep(0.0, wx, px)) * 0.55;
+    float a = 0.022 + fres * 0.30 + cage * (0.085 + 0.30 * fres) + flash * (0.10 + fres * 0.5 + cage * 0.22);
+    vec3 col = mix(vec3(0.46, 0.55, 0.70), vec3(0.80, 0.87, 0.97), clamp(flash + cage * 0.35, 0.0, 1.0));
+    gl_FragColor = vec4(col, clamp(a, 0.0, 1.0) * uF);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;
+const pingMats = [];
+const pingMat = { uniforms: { uT: { value: 0 }, uF: { value: 1 } } };  // proxy: loop writes here
+{
+  const p = llDeg(25.1, 55.2, R * 1.0);                 // Dubai radar site
+  const grp = new THREE.Group();
+  grp.position.copy(p);
+  scene.add(grp);
+  const RADII = [6.5, 10.5, 14.8];
+  RADII.forEach((r, i) => {
+    const m = new THREE.ShaderMaterial({
+      uniforms: { uT: pingMat.uniforms.uT, uF: pingMat.uniforms.uF,
+                  uL: { value: i / (RADII.length - 1) } },
+      transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      vertexShader: pingShellVert, fragmentShader: pingShellFrag
+    });
+    const sh = new THREE.Mesh(new THREE.SphereGeometry(r, 48, 32), m);
+    sh.renderOrder = 40 + i;
+    grp.add(sh);
+    pingMats.push(m);
+  });
+}
+
+/* ================= countries: borders + hover highlight ================= */
+const brandSub = document.getElementById('brandsub');
+const countries = [];
+let borderMat = null, bordersBorn = -1;
+const hoverFillMat = new THREE.MeshBasicMaterial({
+  color: 0x7f9ec4, transparent: true, opacity: 0.15,
+  depthTest: false, depthWrite: false, side: THREE.DoubleSide
+});
+(async () => {
+  try {
+    const [{ feature }, earcutMod, topo] = await Promise.all([
+      import('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/+esm'),
+      import('https://cdn.jsdelivr.net/npm/earcut@2.2.4/+esm'),
+      fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json').then(r => r.json())
+    ]);
+    const earcut = earcutMod.default || earcutMod;
+    const feats = feature(topo, topo.objects.countries).features;
+    const linePos = [];
+    const cleanRing = r => {                                   // dedupe + drop closing repeat
+      const out = [];
+      for (const p of r) {
+        const q = out[out.length - 1];
+        if (!q || Math.abs(q[0] - p[0]) > 1e-7 || Math.abs(q[1] - p[1]) > 1e-7) out.push(p);
+      }
+      if (out.length > 1) {
+        const a = out[0], b = out[out.length - 1];
+        if (Math.abs(a[0] - b[0]) < 1e-7 && Math.abs(a[1] - b[1]) < 1e-7) out.pop();
+      }
+      return out;
+    };
+    const lonSpan = r => {
+      let mn = 999, mx = -999;
+      for (const p of r) { if (p[0] < mn) mn = p[0]; if (p[0] > mx) mx = p[0]; }
+      return mx - mn;
+    };
+    for (const f of feats) {
+      if (!f.geometry) continue;
+      const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+      const c = { name: (f.properties && f.properties.name) || '', rings: [], bboxes: [], fill: null };
+      const fillPos = [], fillIdx = [];
+      for (const rawRings of polys) {
+        let rings = rawRings.map(cleanRing).filter(r => r.length >= 4);
+        if (!rings.length) continue;
+        if (lonSpan(rings[0]) > 180) {                         // antimeridian crossing: unwrap to 0..360
+          const u = rings.map(r => r.map(p => p[0] < 0 ? [p[0] + 360, p[1]] : p));
+          if (lonSpan(u[0]) <= 180) rings = u;
+        }
+        const wrap = lonSpan(rings[0]) > 180;                  // only true polar caps remain
+        for (const ring of rings) {
+          const n = ring.length;
+          for (let i = 0; i < n; i++) {
+            const p0 = ring[i], p1 = ring[(i + 1) % n];
+            if (Math.abs(p0[0] - p1[0]) > 90) continue;        // never draw cross-globe segments
+            const a = llDeg(p0[1], p0[0], R * 1.002);
+            const b = llDeg(p1[1], p1[0], R * 1.002);
+            linePos.push(a.x, a.y, a.z, b.x, b.y, b.z);
+          }
+        }
+        const outer = rings[0];
+        let x0 = 999, y0 = 999, x1 = -999, y1 = -999;
+        for (const p of outer) {
+          if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0];
+          if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1];
+        }
+        c.rings.push(outer);
+        c.bboxes.push([x0, y0, x1, y1]);
+        if (wrap) continue;                                    // no fill for wrapped polygons
+        const flat = [], holes = [];
+        rings.forEach((ring, ri) => {
+          if (ri) holes.push(flat.length / 2);
+          for (const p of ring) flat.push(p[0], p[1]);
+        });
+        const tris = earcut(flat, holes.length ? holes : null, 2);
+        const base = fillPos.length / 3;
+        for (let i = 0; i < flat.length; i += 2) {
+          const v = llDeg(flat[i + 1], flat[i], R * 1.0015);
+          fillPos.push(v.x, v.y, v.z);
+        }
+        for (const t of tris) fillIdx.push(base + t);
+      }
+      const fg = new THREE.BufferGeometry();
+      fg.setAttribute('position', new THREE.Float32BufferAttribute(fillPos, 3));
+      fg.setIndex(fillIdx);
+      const fm = new THREE.Mesh(fg, hoverFillMat);
+      fm.visible = false; fm.renderOrder = 48;
+      c.fill = fm; scene.add(fm);
+      const dir = new THREE.Vector3();                        // spherical centroid for hemisphere checks
+      for (const ring of c.rings) for (const p of ring) dir.add(llDeg(p[1], p[0], 1));
+      c.dir = dir.normalize();
+      c._ci = countries.length;
+      countries.push(c);
+    }
+    const bg = new THREE.BufferGeometry();
+    bg.setAttribute('position', new THREE.Float32BufferAttribute(linePos, 3));
+    borderMat = new THREE.LineBasicMaterial({
+      color: 0x77839a, transparent: true, opacity: 0.4, depthWrite: false
+    });
+    const borders = new THREE.LineSegments(bg, borderMat);
+    borders.renderOrder = 47;
+    scene.add(borders);
+    bordersBorn = tm;
+  } catch (e) { /* offline: globe still works without country layer */ }
+})();
+
+/* hover extrusion: country pops off the globe with walls, risers, glowing rim */
+const activeExts = new Set();
+const wallVertSh = /* glsl */`
+  attribute float aTop; uniform float uH; varying float vT;
+  void main(){ vT = aTop; vec3 p = position * (1.0 + uH * aTop);
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`;
+const wallFragSh = /* glsl */`
+  uniform float uOp; varying float vT;
+  void main(){
+    float a = mix(0.05, 0.55, vT) * uOp;
+    gl_FragColor = vec4(vec3(0.55, 0.63, 0.76), clamp(a, 0.0, 1.0));
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;
+function buildExt(c){
+  if (c.ext) return c.ext;
+  const root = new THREE.Group(); scene.add(root);
+  const topGroup = new THREE.Group(); root.add(topGroup);
+  scene.remove(c.fill); topGroup.add(c.fill); c.fill.visible = true;
+  const wallU = { uH: { value: 0 }, uOp: { value: 1 } };
+  const wPos = [], wTop = [], wIdx = [], rPos = [], rTop = [], oPos = [];
+  for (const ring of c.rings) {
+    let mn = 999, mx = -999;
+    for (const p of ring) { if (p[0] < mn) mn = p[0]; if (p[0] > mx) mx = p[0]; }
+    if (mx - mn > 180) continue;                               // skip antimeridian / polar rings
+    const n = ring.length, base = wPos.length / 3;
+    for (let i = 0; i < n; i++) {
+      const v = llDeg(ring[i][1], ring[i][0], R * 1.0012);
+      wPos.push(v.x, v.y, v.z, v.x, v.y, v.z);
+      wTop.push(0, 1);
+    }
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      if (Math.abs(ring[i][0] - ring[j][0]) > 90) continue;
+      const a = base + i * 2, at = a + 1, b = base + j * 2, bt = b + 1;
+      wIdx.push(a, b, at, at, b, bt);
+      const p = llDeg(ring[i][1], ring[i][0], R * 1.0016);
+      const q = llDeg(ring[j][1], ring[j][0], R * 1.0016);
+      oPos.push(p.x, p.y, p.z, q.x, q.y, q.z);
+      if (i % 6 === 0) {
+        const s = llDeg(ring[i][1], ring[i][0], R * 1.0012);
+        rPos.push(s.x, s.y, s.z, s.x, s.y, s.z); rTop.push(0, 1);
+      }
+    }
+  }
+  const wallMat = new THREE.ShaderMaterial({
+    uniforms: wallU, vertexShader: wallVertSh, fragmentShader: wallFragSh,
+    transparent: true, depthWrite: false, side: THREE.DoubleSide
+  });
+  const wg = new THREE.BufferGeometry();
+  wg.setAttribute('position', new THREE.Float32BufferAttribute(wPos, 3));
+  wg.setAttribute('aTop',     new THREE.Float32BufferAttribute(wTop, 1));
+  wg.setIndex(wIdx);
+  const wall = new THREE.Mesh(wg, wallMat); wall.renderOrder = 49; root.add(wall);
+  const rg = new THREE.BufferGeometry();
+  rg.setAttribute('position', new THREE.Float32BufferAttribute(rPos, 3));
+  rg.setAttribute('aTop',     new THREE.Float32BufferAttribute(rTop, 1));
+  const risers = new THREE.LineSegments(rg, wallMat); risers.renderOrder = 50; root.add(risers);
+  const og = new THREE.BufferGeometry();
+  og.setAttribute('position', new THREE.Float32BufferAttribute(oPos, 3));
+  const outlineMat = new THREE.LineBasicMaterial({
+    color: 0x5d6b80, transparent: true, opacity: 0.8, depthWrite: false
+  });
+  const outline = new THREE.LineSegments(og, outlineMat); outline.renderOrder = 51; topGroup.add(outline);
+  root.visible = false;
+  c.ext = { root, topGroup, wallU, outlineMat, h: 0, vel: 0, target: 0 };
+  return c.ext;
+}
+
+const pointerNdc = new THREE.Vector2(2, 2);
+renderer.domElement.addEventListener('pointermove', e => {
+  const [nx, ny] = evNDC(e);
+  pointerNdc.set(nx, ny);
+});
+function pip(lon, lat, ring){                    // even-odd point-in-polygon
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+    if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+function findCountryAt(lon, lat){
+  const lon2 = lon + 360;                                      // unwrapped-ring domain
+  for (const c of countries)
+    for (let k = 0; k < c.rings.length; k++) {
+      const b = c.bboxes[k];
+      if (lat < b[1] || lat > b[3]) continue;
+      const in1 = lon  >= b[0] && lon  <= b[2];
+      const in2 = lon2 >= b[0] && lon2 <= b[2];
+      if (!in1 && !in2) continue;
+      if ((in1 && pip(lon, lat, c.rings[k])) || (in2 && pip(lon2, lat, c.rings[k]))) return c;
+    }
+  return null;
+}
+let hovered = null, hoverTimer = 0, ambientTimer = 0;
+const _camDirN = new THREE.Vector3();
+function updateHover(){
+  if (!countries.length || pointerNdc.x > 1.5) return;
+  raycaster.setFromCamera(pointerNdc, camera);
+  const hit = new THREE.Vector3();
+  let next = null;
+  if (raycaster.ray.intersectSphere(globeSphere, hit)) {
+    const lat = Math.asin(THREE.MathUtils.clamp(hit.y / hit.length(), -1, 1)) * 180 / Math.PI;
+    let lon = Math.atan2(hit.z, -hit.x) * 180 / Math.PI - 180;
+    lon = ((lon + 540) % 360) - 180;
+    next = findCountryAt(lon, lat);
+  }
+  if (next !== hovered) {
+    if (hovered && hovered.ext) hovered.ext.target = 0;
+    hovered = next;
+    /* voxel globe: hover raises the country's cubes (see voxLift loop) */
+    brandSub.textContent = hovered ? '/ ' + hovered.name.toLowerCase() : '/ live earth';
+    brandSub.style.animation = 'none'; void brandSub.offsetWidth;
+    brandSub.style.animation = 'subin .4s cubic-bezier(.2,.8,.25,1)';
+  }
+}
+
+/* ================= arcs: city-to-city connections & alerts ================= */
+const CITIES = [[40.7,-74,'NEW YORK'],[34,-118.2,'LOS ANGELES'],[51.5,-0.1,'LONDON'],[48.9,2.35,'PARIS'],
+  [52.5,13.4,'BERLIN'],[55.75,37.6,'MOSCOW'],[39.9,116.4,'BEIJING'],[31.2,121.5,'SHANGHAI'],
+  [35.7,139.7,'TOKYO'],[37.6,127,'SEOUL'],[28.6,77.2,'DELHI'],[19.1,72.9,'MUMBAI'],
+  [1.35,103.8,'SINGAPORE'],[-33.9,151.2,'SYDNEY'],[25.2,55.3,'DUBAI'],[24.7,46.7,'RIYADH'],
+  [30,31.2,'CAIRO'],[6.5,3.4,'LAGOS'],[-26.2,28,'JOHANNESBURG'],[-23.55,-46.6,'SAO PAULO'],
+  [-34.6,-58.4,'BUENOS AIRES'],[19.4,-99.1,'MEXICO CITY'],[43.7,-79.4,'TORONTO'],[41,29,'ISTANBUL']];
+const arcs = [], pulses = [];
+let arcTimer = 0.6, arcFade = 1;
+const headTex = (() => {                          // sharp vector flare: hot core, cross spikes, ring
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d');
+  const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.10, 'rgba(255,255,255,0.95)');
+  g.addColorStop(0.22, 'rgba(255,255,255,0.20)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  x.globalCompositeOperation = 'lighter';
+  const spike = (len, w) => {
+    const lg = x.createLinearGradient(64 - len, 0, 64 + len, 0);
+    lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(0.5, 'rgba(255,255,255,0.95)');
+    lg.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = lg; x.fillRect(64 - len, 64 - w / 2, len * 2, w);
+    const vg = x.createLinearGradient(0, 64 - len, 0, 64 + len);
+    vg.addColorStop(0, 'rgba(255,255,255,0)'); vg.addColorStop(0.5, 'rgba(255,255,255,0.95)');
+    vg.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = vg; x.fillRect(64 - w / 2, 64 - len, w, len * 2);
+  };
+  spike(52, 2.4);
+  x.strokeStyle = 'rgba(255,255,255,0.75)'; x.lineWidth = 1.6;
+  x.beginPath(); x.arc(64, 64, 15, 0, 6.2832); x.stroke();
+  x.fillStyle = '#fff'; x.beginPath(); x.arc(64, 64, 5, 0, 6.2832); x.fill();
+  return new THREE.CanvasTexture(c);
+})();
+const arcVert = /* glsl */`
+  attribute float aT; varying float vT;
+  void main(){ vT = aT; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const arcFrag = /* glsl */`
+  uniform vec3 uCol; uniform float uHead; uniform float uOp;
+  varying float vT;
+  void main(){
+    float d = uHead - vT;
+    float a = (d > 0.0 && d < 0.38) ? pow(1.0 - d / 0.38, 1.3) : 0.0;
+    a += exp(-abs(d) * 70.0);
+    gl_FragColor = vec4(uCol, clamp(a, 0.0, 1.0) * uOp);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;
+const pulseVert = /* glsl */`
+  varying vec2 vUv;
+  void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const pulseFrag = /* glsl */`
+  uniform vec3 uCol; uniform float uK; uniform float uOp;
+  varying vec2 vUv;
+  void main(){
+    float r = length(vUv - 0.5) * 2.0;
+    float a = (1.0 - smoothstep(0.0, 0.16, abs(r - uK * 0.9))) * (1.0 - uK);
+    a += exp(-r * 9.0) * (1.0 - uK) * 0.9;
+    gl_FragColor = vec4(uCol, clamp(a, 0.0, 1.0) * uOp);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;
+function spawnPulse(pos, colV, size, life){
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uCol: { value: colV }, uK: { value: 0 }, uOp: { value: 1 } },
+    vertexShader: pulseVert, fragmentShader: pulseFrag,
+    transparent: true, depthWrite: false });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat);
+  m.position.copy(pos);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), pos.clone().normalize());
+  m.renderOrder = 58;
+  scene.add(m);
+  pulses.push({ m, mat, t0: tm, life });
+}
+function spawnArc(){
+  const ai = (Math.random() * CITIES.length) | 0, bi = (Math.random() * CITIES.length) | 0;
+  return spawnArcTo(ai, bi, Math.random() < (window.__threatP ?? 0.28));
+}
+function spawnArcTo(ai, bi, threat, primary){
+  if (ai === bi) return null;
+  const A = llDeg(CITIES[ai][0], CITIES[ai][1], 1), B = llDeg(CITIES[bi][0], CITIES[bi][1], 1);
+  const ang = A.angleTo(B);
+  if (ang < 0.35) return null;
+  const col = new THREE.Vector3(...(threat ? [0.76, 0.42, 0.35] : [0.52, 0.60, 0.72])); // alert red / cyan-blue
+  const N = 72, pts = [], posArr = [], aTArr = [];
+  const lift = 0.05 + 0.22 * (ang / Math.PI);
+  for (let i = 0; i < N; i++) {
+    const t = i / (N - 1);
+    const p = slerpDir(A, B, t).multiplyScalar(R * (1.004 + lift * Math.sin(Math.PI * t)));
+    pts.push(p); posArr.push(p.x, p.y, p.z); aTArr.push(t);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(posArr, 3));
+  g.setAttribute('aT',       new THREE.Float32BufferAttribute(aTArr, 1));
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uCol: { value: col }, uHead: { value: 0 }, uOp: { value: 1 } },
+    vertexShader: arcVert, fragmentShader: arcFrag,
+    transparent: true, depthWrite: false });
+  const line = new THREE.Line(g, mat); line.renderOrder = 57; scene.add(line);
+  const sm = new THREE.SpriteMaterial({ map: headTex, color: new THREE.Color(col.x, col.y, col.z),
+    transparent: true, depthWrite: false });
+  const head = new THREE.Sprite(sm); head.scale.set(3.2, 3.2, 1); head.renderOrder = 59; scene.add(head);
+  const dur = 2.2 + ang * 2.2 + Math.random() * 0.8;
+  const arc = { pts, line, mat, head, sm, t0: tm, dur, col, done: false, doneAt: 0, threat, ai, bi, primary: !!primary };
+  arcs.push(arc);
+  spawnPulse(pts[0].clone(), col, 6, 0.9);
+  return arc;
+}
+
+/* ================= anomalies: persistent threat zones (fictional random data) ================= */
+const anomalies = [];
+const panel = document.getElementById('panel');
+let panelAn = null;
+function vecLL(p){
+  const len = p.length();
+  const lat = Math.asin(THREE.MathUtils.clamp(p.y / len, -1, 1)) * 180 / Math.PI;
+  let lon = Math.atan2(p.z, -p.x) * 180 / Math.PI - 180;
+  return [lat, ((lon + 540) % 360) - 180];
+}
+const anomVert = /* glsl */`
+  varying vec2 vUv;
+  void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const anomFrag = /* glsl */`
+  uniform float uT; uniform float uOp;
+  varying vec2 vUv;
+  void main(){
+    float r = length(vUv - 0.5) * 2.0;
+    float k1 = fract(uT), k2 = fract(uT + 0.5);
+    float a = (1.0 - smoothstep(0.0, 0.05, abs(r - k1 * 0.85))) * (1.0 - k1);
+    a += (1.0 - smoothstep(0.0, 0.05, abs(r - k2 * 0.85))) * (1.0 - k2) * 0.7;
+    a += exp(-r * 8.0) * (0.55 + 0.45 * sin(uT * 12.566));
+    gl_FragColor = vec4(vec3(0.78, 0.44, 0.37), clamp(a, 0.0, 1.0) * uOp);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;
+const rndOf = a => a[(Math.random() * a.length) | 0];
+const SENSORS = ['SBIRS GEO-4','KH-11 OPTICAL','AN/TPY-2 RADAR','SENTINEL RF MESH','OTH-B ARRAY','AEGIS SPY-6','GSSAP-5'];
+const TYPES   = ['BALLISTIC PROFILE','HYPERSONIC GLIDE','UNREGISTERED AIRCRAFT','ORBITAL RE-ENTRY','SWARM SIGNATURE'];
+const SEVS    = ['ELEVATED','HIGH','CRITICAL'];
+/* prediction fan: paths, probabilities, risk zones, time horizons, scenario branches */
+const predFrag = /* glsl */`
+  uniform float uHead; uniform float uOp; uniform float uProb; uniform float uTime;
+  varying float vT;
+  void main(){
+    float vis  = 1.0 - smoothstep(uHead - 0.02, uHead, vT);
+    float dash = 0.35 + 0.65 * step(0.5, fract(vT * 26.0 - uTime * 1.4));
+    float head = exp(-abs(uHead - vT) * 50.0);
+    float a = (vis * dash * uProb * 0.85 + head * uProb) * uOp;
+    gl_FragColor = vec4(vec3(0.70, 0.52, 0.42), clamp(a, 0.0, 1.0));
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;
+const riskFrag = /* glsl */`
+  uniform float uTime; uniform float uOp;
+  varying vec2 vUv;
+  void main(){
+    float r = length(vUv - 0.5) * 2.0;
+    float rings = (1.0 - smoothstep(0.008, 0.02, abs(r - 0.33))) * 0.55
+                + (1.0 - smoothstep(0.008, 0.02, abs(r - 0.66))) * 0.42
+                + (1.0 - smoothstep(0.008, 0.02, abs(r - 0.985))) * 0.32;
+    float fill = r < 0.33 ? 0.10 : (r < 0.66 ? 0.05 : (r < 0.985 ? 0.025 : 0.0));
+    float sweep = pow(fract(-(atan(vUv.y - 0.5, vUv.x - 0.5) / 6.2831853) + uTime * 0.10), 12.0)
+                * (r < 0.985 ? 1.0 : 0.0);
+    vec3 col = mix(vec3(0.76, 0.45, 0.38), vec3(0.90, 0.70, 0.58), clamp(sweep * 2.0, 0.0, 1.0));
+    float a = (rings + fill + sweep * 0.5) * uOp;
+    gl_FragColor = vec4(col, clamp(a, 0.0, 1.0));
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;
+function makeLabel(txt, dim){
+  const c = document.createElement('canvas'); c.width = 192; c.height = 56;
+  const x = c.getContext('2d');
+  x.font = '700 28px Consolas, "Courier New", monospace';
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.lineWidth = 7; x.strokeStyle = 'rgba(5,5,5,0.92)';         // black halo for legibility
+  x.strokeText(txt, 96, 30);
+  x.fillStyle = dim ? 'rgba(105,118,135,0.9)' : '#4c5a6e';
+  x.fillText(txt, 96, 30);
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, opacity: 0 });
+  const sp = new THREE.Sprite(m);
+  sp.scale.set(dim ? 6.2 : 7.4, dim ? 1.8 : 2.15, 1);
+  sp.renderOrder = 61;
+  return sp;
+}
+const rotV = (v, axis, ang) => v.clone().applyAxisAngle(axis, ang);
+function geoPath(u0, t0, len, n){
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const s = len * i / (n - 1);
+    pts.push(u0.clone().multiplyScalar(Math.cos(s))
+      .add(t0.clone().multiplyScalar(Math.sin(s))).multiplyScalar(R * 1.0035));
+  }
+  const endU = u0.clone().multiplyScalar(Math.cos(len)).add(t0.clone().multiplyScalar(Math.sin(len))).normalize();
+  const endT = t0.clone().multiplyScalar(Math.cos(len)).sub(u0.clone().multiplyScalar(Math.sin(len))).normalize();
+  return { pts, endU, endT };
+}
+function buildPrediction(an, arc){
+  const group = new THREE.Group(); scene.add(group);
+  const paths = [], labels = [], tlabels = [];
+  const u = an.dir.clone();
+  const pv = arc.pts[arc.pts.length - 2].clone().normalize();
+  const dd = u.clone().sub(pv);
+  let th = dd.sub(u.clone().multiplyScalar(dd.dot(u))).normalize();
+  if (!isFinite(th.x) || th.lengthSq() < 0.5) th = new THREE.Vector3(0, 1, 0).cross(u).normalize();
+  const mkPath = (pts, prob, d0, d1) => {          // d0..d1: window in the draw sequence
+    const pos = [], aT = [];
+    pts.forEach((p, i) => { pos.push(p.x, p.y, p.z); aT.push(i / (pts.length - 1)); });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('aT',       new THREE.Float32BufferAttribute(aT, 1));
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { uHead: { value: 0 }, uOp: { value: 0 }, uProb: { value: prob }, uTime: { value: 0 } },
+      vertexShader: arcVert, fragmentShader: predFrag,
+      transparent: true, depthWrite: false });
+    const line = new THREE.Line(g, mat); line.renderOrder = 56;
+    group.add(line); paths.push({ mat, d0, d1: Math.min(1, d1), pts });
+  };
+  const leaf = (p, prob, at) => {
+    const sp = makeLabel(Math.max(1, Math.round(prob * 100)) + '%');
+    sp.position.copy(p).setLength(R * 1.012);
+    sp.userData.at = Math.min(0.94, at);
+    group.add(sp); labels.push(sp);
+  };
+  /* sequential tree: trunk → branches → sub-branches → labels */
+  const L0 = 0.085 + Math.random() * 0.03;
+  const trunk = geoPath(u, th, L0, 18); mkPath(trunk.pts, 1.0, 0, 0.36);
+  const spreads = [-0.45, 0, 0.45];
+  const bp = [0.18 + Math.random() * 0.14, 0.4 + Math.random() * 0.2, 0.18 + Math.random() * 0.14];
+  spreads.forEach((sp0, i) => {
+    const j1 = Math.random() * 0.05;
+    const b = geoPath(trunk.endU, rotV(trunk.endT, trunk.endU, sp0), L0 * (0.8 + Math.random() * 0.4), 16);
+    mkPath(b.pts, 0.35 + bp[i] * 0.6, 0.36 + j1, 0.66 + j1);
+    const kids = i === 1 ? [-0.3, 0.3] : (Math.random() < 0.6 ? [Math.random() < 0.5 ? -0.32 : 0.32] : []);
+    if (!kids.length) { leaf(b.pts[b.pts.length - 1], bp[i], 0.66 + j1); return; }
+    const shares = kids.map(() => Math.random() + 0.4), sum = shares.reduce((a, s) => a + s, 0);
+    kids.forEach((kA, ki) => {
+      const j2 = Math.random() * 0.05;
+      const cpath = geoPath(b.endU, rotV(b.endT, b.endU, kA), L0 * 0.75, 14);
+      mkPath(cpath.pts, 0.25 + bp[i] * 0.5, 0.66 + j1, 0.96 + j2);
+      leaf(cpath.pts[cpath.pts.length - 1], bp[i] * shares[ki] / sum, 0.96 + j2 - 0.02);
+    });
+  });
+  const ringMat = new THREE.ShaderMaterial({
+    uniforms: { uTime: { value: 0 }, uOp: { value: 0 } },
+    vertexShader: pulseVert, fragmentShader: riskFrag,
+    transparent: true, depthWrite: false });
+  const ring = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), ringMat);
+  ring.position.copy(an.pos).setLength(R * 1.0028);
+  ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), u);
+  ring.renderOrder = 55;
+  group.add(ring);
+  [[0.033, 'T+05', 0.13], [0.066, 'T+15', 0.42], [0.099, 'T+30', 0.72]].forEach(([s, txt, at]) => {
+    const p = u.clone().multiplyScalar(Math.cos(s)).add(th.clone().multiplyScalar(Math.sin(s)));
+    const sp = makeLabel(txt, true);
+    sp.position.copy(p).setLength(R * 1.009);
+    sp.userData.at = at;
+    group.add(sp); tlabels.push(sp);
+  });
+  an.pred = { group, paths, labels, tlabels, ringMat };
+}
+const easeOutBack = k => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+function spawnAnomaly(arc){
+  const alive = anomalies.filter(a => !a.dying);
+  if (alive.length >= 4) {
+    const victim = alive.find(a => !a.persist);
+    if (victim) dismissAnomaly(victim);
+  }
+  const end = arc.pts[arc.pts.length - 1];
+  const [lat, lon] = vecLL(end);
+  const country = findCountryAt(lon, lat);
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uT: { value: 0 }, uOp: { value: 1 } },
+    vertexShader: anomVert, fragmentShader: anomFrag,
+    transparent: true, depthWrite: false });
+  const ring = new THREE.Mesh(new THREE.PlaneGeometry(11, 11), mat);
+  ring.position.copy(end).setLength(R * 1.003);
+  ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), end.clone().normalize());
+  ring.renderOrder = 58;
+  scene.add(ring);
+  const base = Date.now() - (3 + Math.random() * 6) * 60000;
+  const track = [0, 14, 28, 42, 56, 71].map((idx, i) => {
+    const p = arc.pts[idx], [la, lo] = vecLL(p);
+    return { t: new Date(base + i * 40000).toISOString().slice(11, 19) + 'Z',
+             ll: la.toFixed(2) + '°, ' + lo.toFixed(2) + '°',
+             alt: Math.max(0, (p.length() - R) / R * 6371).toFixed(0) };
+  });
+  const sensors = [...SENSORS].sort(() => Math.random() - 0.5).slice(0, 3);
+  const data = {
+    id: 'ANM-' + Math.random().toString(36).slice(2, 7).toUpperCase(),
+    sev: rndOf(SEVS), type: rndOf(TYPES),
+    conf: 62 + ((Math.random() * 35) | 0),
+    vel: (0.8 + Math.random() * 6.4).toFixed(2),
+    rcs: (0.02 + Math.random() * 3.8).toFixed(2),
+    freq: (2 + Math.random() * 16).toFixed(1),
+    origin: CITIES[arc.ai][2], dest: CITIES[arc.bi][2],
+    country: country ? country.name : 'INTERNATIONAL WATERS',
+    sensors, track,
+    sigs: [['THERMAL BLOOM', 55 + (Math.random() * 42 | 0)],
+           ['RF EMISSION',   40 + (Math.random() * 55 | 0)],
+           ['TRAJECTORY MATCH', 60 + (Math.random() * 38 | 0)]]
+  };
+  const an = { pos: end.clone(), dir: end.clone().normalize(), country, ring, mat, t0: tm, data,
+               pred: null, dying: 0, persist: !!arc.primary, primary: !!arc.primary,
+               path: arc.pts.map(p => p.clone()) };
+  buildPrediction(an, arc);
+  if (country) {
+    country.threatAn = an;
+    const e = buildExt(country);
+    e.root.visible = true; e.ambient = false;
+    e.outlineMat.color.set(0xb06a5c);
+    activeExts.add(country);
+  }
+  anomalies.push(an);
+}
+function dismissAnomaly(an){             // eased exit: releases country + panel, visuals ramp out
+  if (an.dying) return;
+  an.dying = tm;
+  const c = an.country;
+  if (c && c.threatAn === an) {
+    c.threatAn = null;
+    if (c.ext) { c.ext.target = 0; c.ext.outlineMat.color.set(0x5d6b80); }
+  }
+  if (panelAn === an) closePanel();
+}
+function disposeAnomaly(an){
+  const i = anomalies.indexOf(an);
+  if (i >= 0) anomalies.splice(i, 1);
+  scene.remove(an.ring); an.ring.geometry.dispose(); an.mat.dispose();
+  if (an.pred) {
+    an.pred.group.traverse(o => {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); }
+    });
+    scene.remove(an.pred.group);
+    an.pred = null;
+  }
+}
+function openPanel(an){
+  panelAn = an;
+  const d = an.data;
+  panel.innerHTML = `
+    <div class="x">&times;</div>
+    <div class="sub">${d.id} &nbsp;·&nbsp; TRACKED OBJECT</div>
+    <h3>${d.country}</h3>
+    <span class="sev">SEVERITY: ${d.sev}</span>
+    <div class="sec"><h4>TRACK HISTORY</h4><table>
+      ${d.track.map(r => `<tr><td>${r.t}</td><td>${r.ll}</td><td>${r.alt} KM</td></tr>`).join('')}
+    </table></div>
+    <div class="sec"><h4>SOURCE DATA</h4><table>
+      <tr><td>ORIGIN NODE</td><td>${d.origin}</td></tr>
+      <tr><td>TERMINAL NODE</td><td>${d.dest}</td></tr>
+      <tr><td>VELOCITY</td><td>${d.vel} KM/S</td></tr>
+      <tr><td>RCS</td><td>${d.rcs} M²</td></tr>
+      <tr><td>EMITTER FREQ</td><td>${d.freq} GHZ</td></tr>
+      <tr><td>SENSORS</td><td>${d.sensors[0]}</td></tr>
+      <tr><td></td><td>${d.sensors[1]}</td></tr>
+      <tr><td></td><td>${d.sensors[2]}</td></tr>
+    </table></div>
+    <div class="sec"><h4>CLASSIFICATION EVIDENCE</h4>
+      <table><tr><td>ASSESSED TYPE</td><td>${d.type}</td></tr>
+      <tr><td>CONFIDENCE</td><td>${d.conf}%</td></tr></table>
+      ${d.sigs.map(s => `<table><tr><td>${s[0]}</td><td>${s[1]}%</td></tr></table>
+        <div class="bar"><i style="width:${s[1]}%"></i></div>`).join('')}
+    </div>
+    <div class="dismiss">DISMISS TRACK</div>`;
+  panel.classList.add('open');
+  panel.querySelector('.x').onclick = closePanel;
+  panel.querySelector('.dismiss').onclick = () => dismissAnomaly(an);
+}
+function closePanel(){ panel.classList.remove('open'); panelAn = null; }
+let clickDown = null;
+renderer.domElement.addEventListener('pointerdown', e => { clickDown = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('click', e => {
+  if (!clickDown || Math.hypot(e.clientX - clickDown[0], e.clientY - clickDown[1]) > 6) return;
+  const v = new THREE.Vector3(), cd = new THREE.Vector3().copy(camera.position).normalize();
+  const [nx, ny] = evNDC(e);
+  /* CMS coordinate picker: exact lat/lon back to the CMS */
+  if (cmsPickMode) {
+    raycaster.setFromCamera(new THREE.Vector2(nx, ny), camera);
+    if (raycaster.ray.intersectSphere(globeSphere, v)) {
+      const [pla, plo] = vecLL(v);
+      cmsPickMode = false;
+      voxRipples.push({ d: v.clone().normalize(), t0: tm });
+      if (cmsBC) cmsBC.postMessage({ type: 'picked', lat: +pla.toFixed(5), lon: +plo.toFixed(5),
+                                     alt: +(((camera.position.length() - R) / R).toFixed(3)) });
+    }
+    return;
+  }
+  if (hsHit(nx, ny)) return;
+  for (const an of anomalies) {
+    if (an.dying) continue;
+    if (an.dir.dot(cd) < 0.15) continue;
+    v.copy(an.pos).project(camera);
+    if (v.z > 1) continue;
+    if (Math.hypot((v.x - nx) / 2 * STAGE_W, (v.y - ny) / 2 * STAGE_H) < 34) { openPanel(an); return; }
+  }
+  /* far view: click punches the cursor bump much taller */
+  if ((camera.position.length() - R) / R >= 1.45) voxPunch = 1;
+  /* every globe click: cube ripple wave radiating from the tap */
+  raycaster.setFromCamera(new THREE.Vector2(nx, ny), camera);
+  if (raycaster.ray.intersectSphere(globeSphere, v)) {
+    voxRipples.push({ d: v.clone().normalize(), t0: tm });
+    if (voxRipples.length > 4) voxRipples.shift();
+    SFX.thump();
+  }
+  if (typeof tableTap === 'function') tableTap(nx, ny);
+});
+for (let i = 0; i < 3; i++) setTimeout(spawnArc, 500 + i * 800);
+
+/* ================= voxel globe: land as extruded cubes, cities as towers ================= */
+let voxMesh = null, voxLa = null, voxLo = null, voxH = null, voxSize = 1;
+let voxByC = null, voxAssigned = false, voxDir = null, voxBaseCol = null, voxHlCi = -1;
+const voxLift = new Map(), voxWant = new Map(), voxCur = new Map();
+const voxBump = new Set(), voxTint = new Set();
+const voxRipples = [], voxGlow = new Map();
+let voxRnd = null;
+let voxEnvTex = null;
+const _bHit = new THREE.Vector3();
+const hemiL = new THREE.HemisphereLight(0xffffff, 0xb8bec8, 1.0);
+scene.add(hemiL);
+const dirL = new THREE.DirectionalLight(0xffffff, 1.05);
+dirL.position.set(-220, 260, 320);
+dirL.castShadow = true;
+dirL.shadow.mapSize.set(2048, 2048);
+const sc = dirL.shadow.camera;
+sc.left = -R * 1.25; sc.right = R * 1.25; sc.top = R * 1.25; sc.bottom = -R * 1.25;
+sc.near = 60; sc.far = 900;
+dirL.shadow.bias = -0.0015;
+dirL.shadow.normalBias = 0.6;
+scene.add(dirL);
+let themeDark = 0, voxPunch = 0;
+function buildVoxels(landArr, N, W, H){
+  const cellDeg = 0.95, d2r = Math.PI / 180;
+  const rows = Math.floor(180 / cellDeg);
+  const list = [];
+  for (let r = 0; r < rows; r++) {
+    const lat = -90 + (r + 0.5) * 180 / rows;
+    if (Math.abs(lat) > 84) continue;
+    const nLon = Math.max(8, Math.round(360 * Math.cos(lat * d2r) / cellDeg));
+    for (let c = 0; c < nLon; c++) {
+      const lon = -180 + (c + 0.5) * 360 / nLon;
+      const u = Math.min(W - 1, Math.floor((lon + 180) / 360 * W));
+      const v = Math.min(H - 1, Math.floor((90 - lat) / 180 * H));
+      const idx = v * W + u;
+      if (landArr[idx] < 0.5) continue;
+      const j = idx * 4;
+      const nl = 0.299 * N[j] + 0.587 * N[j + 1] + 0.114 * N[j + 2];
+      const L = Math.min(1, Math.max(0, (nl - 55) / 70));
+      /* real relief: cubes follow the mountains, gently exaggerated */
+      const eN = Math.min(1, Math.max(0, elevAt(lat, lon)) / 5200);
+      const eH = Math.pow(eN, 1.12) * 9.5;
+      const h = 0.85 + Math.random() * 0.18 + (L > 0.12 ? 1.2 + L * 6.2 : 0) + eH;
+      /* neighbor-count AO: interior cubes sit in shade, coast cubes catch light */
+      const dpx = Math.max(1, Math.round(cellDeg / 360 * W)), dpy = Math.max(1, Math.round(cellDeg / 180 * H));
+      let nb = 0;
+      if (landArr[v * W + Math.min(W - 1, u + dpx)] > 0.5) nb++;
+      if (landArr[v * W + Math.max(0, u - dpx)] > 0.5) nb++;
+      if (landArr[Math.min(H - 1, v + dpy) * W + u] > 0.5) nb++;
+      if (landArr[Math.max(0, v - dpy) * W + u] > 0.5) nb++;
+      list.push([lat, lon, h, L, 0.87 + 0.0325 * (4 - nb), eN]);
+    }
+  }
+  const size = R * cellDeg * d2r * 0.94;
+  voxSize = size;
+  voxLa = new Float32Array(list.length);
+  voxLo = new Float32Array(list.length);
+  voxH  = new Float32Array(list.length);
+  voxDir = new Float32Array(list.length * 3);
+  voxBaseCol = new Float32Array(list.length * 3);
+  voxRnd = new Float32Array(list.length);
+  for (let i = 0; i < list.length; i++) voxRnd[i] = Math.random();
+  list.forEach(([la, lo, h], i) => { voxLa[i] = la; voxLo[i] = lo; voxH[i] = h; });
+  if (!voxEnvTex) {
+    const pmrem = new THREE.PMREMGenerator(renderer);          // soft studio env for metal
+    voxEnvTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
+  }
+  const voxMat = new THREE.MeshStandardMaterial({              // brushed-metal cubes
+    transparent: true, opacity: 1,
+    metalness: 0.68, roughness: 0.78,
+    envMap: voxEnvTex, envMapIntensity: 0.5
+  });
+  voxMat.onBeforeCompile = sh => {         // AO only on the lower part of each cube
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying float vAo;')
+      .replace('#include <begin_vertex>',
+        '#include <begin_vertex>\nvAo = 0.60 + 0.40 * smoothstep(-0.5, 0.05, position.z);');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vAo;')
+      .replace('#include <dithering_fragment>',
+        'gl_FragColor.rgb *= vAo;\n#include <dithering_fragment>');
+  };
+  voxMesh = new THREE.InstancedMesh(new RoundedBoxGeometry(1, 1, 1, 1, 0.09), voxMat, list.length);
+  voxMesh.castShadow = true;
+  voxMesh.receiveShadow = true;
+  if (themeDark) { voxMat.color.setHex(0xb9c0ca); voxMat.envMapIntensity = 0.32; }
+  const m = new THREE.Matrix4(), up = new THREE.Vector3(), e = new THREE.Vector3(),
+        n = new THREE.Vector3(), sx = new THREE.Vector3(), sy = new THREE.Vector3(),
+        sz = new THREE.Vector3(), p = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
+  const col = new THREE.Color();
+  list.forEach(([la, lo, h, L, aoN, eN], i) => {
+    llToV(la * d2r, lo * d2r, 1, up).normalize();
+    voxDir[i * 3] = up.x; voxDir[i * 3 + 1] = up.y; voxDir[i * 3 + 2] = up.z;
+    e.crossVectors(Y, up).normalize();
+    n.crossVectors(up, e).normalize();
+    m.makeBasis(sx.copy(e).multiplyScalar(size), sy.copy(n).multiplyScalar(size), sz.copy(up).multiplyScalar(h));
+    m.setPosition(p.copy(up).multiplyScalar(R + h / 2 - 0.15));
+    voxMesh.setMatrixAt(i, m);
+    const tower = Math.min(0.5, L * 0.95);                     // cities darken as they rise
+    const g0 = 1.0 - tower + (Math.random() - 0.5) * 0.03 + Math.min(0.1, eN * 0.18);  // snow-lit peaks
+    col.setRGB(g0 * 0.975, g0, g0 * 1.035);
+    voxBaseCol[i * 3] = col.r; voxBaseCol[i * 3 + 1] = col.g; voxBaseCol[i * 3 + 2] = col.b;
+    voxMesh.setColorAt(i, col);
+  });
+  voxMesh.count = list.length;
+  voxMesh.renderOrder = 1;
+  voxMesh.frustumCulled = false;
+  scene.add(voxMesh);
+}
+const _vm = new THREE.Matrix4(), _vu = new THREE.Vector3(), _ve = new THREE.Vector3(),
+      _vn = new THREE.Vector3(), _vp = new THREE.Vector3(), _vY = new THREE.Vector3(0, 1, 0),
+      _vsx = new THREE.Vector3(), _vsy = new THREE.Vector3(), _vsz = new THREE.Vector3();
+function setVox(i, lift){
+  const d2r = Math.PI / 180;
+  const h = voxH[i] + lift;
+  llToV(voxLa[i] * d2r, voxLo[i] * d2r, 1, _vu).normalize();
+  _ve.crossVectors(_vY, _vu).normalize();
+  _vn.crossVectors(_vu, _ve).normalize();
+  _vm.makeBasis(_vsx.copy(_ve).multiplyScalar(voxSize), _vsy.copy(_vn).multiplyScalar(voxSize),
+                _vsz.copy(_vu).multiplyScalar(h));
+  _vm.setPosition(_vp.copy(_vu).multiplyScalar(R + h / 2 - 0.15));
+  voxMesh.setMatrixAt(i, _vm);
+}
+const _hlc = new THREE.Color();
+function tintCountry(ci, on){                       // zoomed-in hover: country highlight tint
+  const arr = voxByC && voxByC.get(ci);
+  if (!arr) return;
+  for (const i of arr) {
+    const r = voxBaseCol[i * 3], g = voxBaseCol[i * 3 + 1], b = voxBaseCol[i * 3 + 2];
+    if (on) _hlc.setRGB(r + (0.435 - r) * 0.55, g + (0.576 - g) * 0.55, b + (0.769 - b) * 0.55);
+    else _hlc.setRGB(r, g, b);
+    voxMesh.setColorAt(i, _hlc);
+  }
+  voxMesh.instanceColor.needsUpdate = true;
+}
+/* ---- real terrain relief (Terrarium DEM, AWS open data) ---- */
+let elevData = null;
+async function loadElevation(){
+  try {
+    const z = 2, n = 1 << z, size = 256, W = n * size, H = n * size;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const cx = cv.getContext('2d', { willReadFrequently: true });
+    await Promise.all([...Array(n * n)].map((_, i) => {
+      const x = i % n, y = (i / n) | 0;
+      return new Promise(res => {
+        const im = new Image();
+        im.crossOrigin = 'anonymous';
+        im.onload = () => { try { cx.drawImage(im, x * size, y * size); } catch (e) {} res(); };
+        im.onerror = () => res();
+        im.src = `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
+      });
+    }));
+    const d = cx.getImageData(0, 0, W, H).data;
+    elevData = { d, W, H };
+  } catch (e) { elevData = null; }
+}
+const elevReady = loadElevation();
+function elevAt(lat, lon){                          // meters above sea level
+  if (!elevData) return 0;
+  const { d, W, H } = elevData;
+  const x = Math.min(W - 1, Math.max(0, Math.round((lon + 180) / 360 * W)));
+  const yn = 0.5 - Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) / (2 * Math.PI);
+  const y = Math.min(H - 1, Math.max(0, Math.round(yn * H)));
+  const j = (y * W + x) * 4;
+  return d[j] * 256 + d[j + 1] + d[j + 2] / 256 - 32768;
+}
+
+let voxAsgIdx = 0;
+function assignVoxCountriesStep(){                 // chunked: never stalls a frame
+  if (!voxByC) voxByC = new Map();
+  const end = Math.min(voxLa.length, voxAsgIdx + 3000);
+  for (; voxAsgIdx < end; voxAsgIdx++) {
+    const c = findCountryAt(voxLo[voxAsgIdx], voxLa[voxAsgIdx]);
+    if (!c || c._ci === undefined) continue;
+    let arr = voxByC.get(c._ci);
+    if (!arr) { arr = []; voxByC.set(c._ci, arr); }
+    arr.push(voxAsgIdx);
+  }
+  if (voxAsgIdx >= voxLa.length) voxAssigned = true;
+}
+
+/* ================= live vessels: real AIS positions (Digitraffic open data, Baltic) ================= */
+const MAX_SHIPS = 2200;
+let ships = [], shipMesh = null, shipTimer = 9, shipCount = 0;
+/* simulated world fleet on major lanes (real AIS feed covers Baltic only) */
+const LANES = [
+  [[40.4,-73.6],[44,-55],[48.5,-30],[49.6,-6.2],[50.4,0.2],[51.8,3.6]],                    // N-Atlantic
+  [[35.9,-6.2],[37.2,5],[37.4,11.2],[34.2,22],[31.6,31.8],[29.5,32.6],[27,34.2],[20,38.5],[13.5,42.8],[12.6,47],[11,53],[8,63],[6,73],[6,81],[5.5,91],[5.2,97.5],[1.5,103.6],[3,106],[8,110.5],[15,113],[21.5,115.5],[27,122],[30.8,123.5]], // Suez–Asia
+  [[31.5,124],[34,142],[40,160],[44,180],[45,200],[40,222],[34,239.5]],                    // Transpacific
+  [[33,-119],[23,-108],[14,-97],[8.5,-80.5],[9.5,-79],[14,-72],[20,-72],[26,-76],[36,-73]],// Panama loop
+  [[36,-7.5],[27,-14],[14.5,-18.5],[4,-10],[-8,2],[-20,8],[-33,16],[-35,20.5],[-33,29],[-26,36],[-14,42],[-2,49],[7,58],[12,63]], // Cape route
+  [[-24.2,-45.5],[-15,-36],[-4,-33],[8,-28],[20,-21],[30,-13],[35.5,-7.2]],                // Brazil–Gibraltar
+  [[1.2,104.2],[-3,107],[-9,110],[-18,112.5],[-28,114],[-32.3,115.4]],                     // Singapore–Perth
+  [[34.8,140.4],[43,160],[49,180],[51,205],[49.5,228],[48.4,235.2]]                        // Japan–Seattle
+];
+const simShips = [];
+{
+  const nmDist = (a, b) => {
+    const dLa = (b[0] - a[0]) * 60;
+    const dLo = (b[1] - a[1]) * 60 * Math.cos((a[0] + b[0]) * 0.5 * Math.PI / 180);
+    return Math.hypot(dLa, dLo);
+  };
+  LANES.forEach(lane => {
+    const cum = [0];
+    for (let i = 1; i < lane.length; i++) cum.push(cum[i - 1] + nmDist(lane[i - 1], lane[i]));
+    const total = cum[cum.length - 1];
+    const count = Math.round(total / 80);
+    for (let k = 0; k < count; k++) simShips.push({
+      lane, cum, total, d: Math.random() * total,
+      sog: 11 + Math.random() * 10, dir: Math.random() < 0.5 ? 1 : -1, t: performance.now()
+    });
+  });
+}
+function simPos(s){
+  const d = ((s.d % s.total) + s.total) % s.total;
+  let i = 1;
+  while (i < s.cum.length - 1 && s.cum[i] < d) i++;
+  const a = s.lane[i - 1], b = s.lane[i];
+  const f = (d - s.cum[i - 1]) / Math.max(1e-6, s.cum[i] - s.cum[i - 1]);
+  const lat = a[0] + (b[0] - a[0]) * f, lon = a[1] + (b[1] - a[1]) * f;
+  let brg = Math.atan2((b[1] - a[1]) * Math.cos(lat * Math.PI / 180), b[0] - a[0]) * 180 / Math.PI;
+  if (s.dir < 0) brg += 180;
+  return [lat, lon, brg];
+}
+function setShipColors(){
+  const c = new THREE.Color();
+  const n = Math.min(ships.length + simShips.length, MAX_SHIPS);
+  for (let i = 0; i < n; i++) {
+    const sog = i < ships.length ? ships[i].sog : simShips[i - ships.length].sog;
+    const k = Math.min(1, sog / 14);
+    c.setRGB(0.36 + 0.25 * k, 0.42 + 0.24 * k, 0.50 + 0.24 * k);
+    shipMesh.setColorAt(i, c);
+  }
+  if (shipMesh.instanceColor) shipMesh.instanceColor.needsUpdate = true;
+  shipCount = n;
+}
+{
+  const S = 1;
+  const g = new THREE.BufferGeometry();                      // arrow glyph pointing +Y, flat in XY
+  g.setAttribute('position', new THREE.Float32BufferAttribute([
+     0,  1.0 * S, 0,  -0.38 * S, 0.18 * S, 0,   0.38 * S, 0.18 * S, 0,   // head
+    -0.10 * S, 0.18 * S, 0,  0.10 * S, 0.18 * S, 0,  0.10 * S, -0.62 * S, 0, // tail
+    -0.10 * S, 0.18 * S, 0,  0.10 * S, -0.62 * S, 0, -0.10 * S, -0.62 * S, 0
+  ], 3));
+  const mat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.95,
+    depthWrite: false, side: THREE.DoubleSide });
+  shipMesh = new THREE.InstancedMesh(g, mat, MAX_SHIPS);
+  shipMesh.count = 0;
+  shipMesh.frustumCulled = false;
+  shipMesh.renderOrder = 46;
+  scene.add(shipMesh);
+}
+async function fetchShips(){
+  try {
+    const r = await fetch('https://meri.digitraffic.fi/api/ais/v1/locations');
+    if (!r.ok) return;
+    const j = await r.json();
+    const feats = (j.features || []).slice(0, MAX_SHIPS);
+    const now = performance.now();
+    ships = feats.map(f => {
+      const p = f.properties || {};
+      let cog = p.cog; if (!(cog >= 0) || cog >= 360) cog = (p.heading >= 0 && p.heading < 360) ? p.heading : 0;
+      return { lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1],
+               sog: Math.max(0, Math.min(40, p.sog || 0)), cog, t0: now };
+    });
+    setShipColors();
+    shipTimer = 9;                                            // rebuild matrices next frame
+  } catch (e) { /* offline: layer stays empty */ }
+}
+fetchShips();
+setInterval(fetchShips, 60000);
+const _sm = new THREE.Matrix4(), _sx = new THREE.Vector3(), _sy = new THREE.Vector3(),
+      _sz = new THREE.Vector3(), _sp = new THREE.Vector3(), _sq = new THREE.Vector3();
+function updateShips(altFrac){
+  const n = Math.min(ships.length + simShips.length, MAX_SHIPS);
+  if (!n) { shipMesh.count = 0; return; }
+  const size = THREE.MathUtils.clamp(0.012 + altFrac * 0.45, 0.012, 0.8);
+  const now = performance.now();
+  for (let i = 0; i < n; i++) {
+    let lat, lon, cogR;
+    if (i < ships.length) {
+      const s = ships[i];
+      const hrs = (now - s.t0) / 3.6e6;                      // dead-reckon from last report
+      cogR = s.cog * Math.PI / 180;
+      lat = s.lat + s.sog * hrs * Math.cos(cogR) / 60;
+      lon = s.lon + s.sog * hrs * Math.sin(cogR) / (60 * Math.max(0.2, Math.cos(s.lat * Math.PI / 180)));
+    } else {
+      const s = simShips[i - ships.length];
+      s.d += s.dir * s.sog * (now - s.t) / 3.6e6;
+      s.t = now;
+      const [la, lo, brg] = simPos(s);
+      lat = la; lon = lo; cogR = brg * Math.PI / 180;
+    }
+    llToV(lat * Math.PI / 180, lon * Math.PI / 180, R * 1.0006, _sp);
+    llToV((lat + 0.05 * Math.cos(cogR)) * Math.PI / 180,
+          (lon + 0.05 * Math.sin(cogR) / Math.max(0.2, Math.cos(lat * Math.PI / 180))) * Math.PI / 180,
+          R * 1.0006, _sq);
+    _sz.copy(_sp).normalize();                               // up
+    _sy.copy(_sq).sub(_sp); _sy.sub(_sz.clone().multiplyScalar(_sy.dot(_sz))).normalize(); // heading
+    _sx.crossVectors(_sy, _sz).normalize();
+    _sm.makeBasis(_sx.multiplyScalar(size), _sy.multiplyScalar(size), _sz.multiplyScalar(size));
+    _sm.setPosition(_sp);
+    shipMesh.setMatrixAt(i, _sm);
+  }
+  shipMesh.count = n;
+  shipMesh.instanceMatrix.needsUpdate = true;
+}
+setTimeout(setShipColors, 500);
+
+/* ================= streamed map tiles (zoom → towns) ================= */
+const tileLoader = new THREE.TextureLoader();
+tileLoader.setCrossOrigin('anonymous');
+const tiles = new Map();
+let frame = 0, meshCount = 0, visibleTiles = null, tileGlobalOp = 0;
+
+class Tile {
+  constructor(z, x, y, parent){
+    this.z = z; this.x = x; this.y = y; this.key = z + '/' + x + '/' + y;
+    this.parent = parent; this.kids = null;
+    this.state = 0;                    // 0 none | 1 queued | 2 loading | 3 ready | 4 error
+    this.mesh = null; this.fade = 0; this.lastUsed = 0; this.retryAt = 0;
+    const n = 1 << z;
+    this.lonW = (x / n) * Math.PI * 2 - Math.PI;
+    this.lonE = ((x + 1) / n) * Math.PI * 2 - Math.PI;
+    this.mN = 1 - 2 * y / n;
+    this.mS = 1 - 2 * (y + 1) / n;
+    const latN = MERC(this.mN), latS = MERC(this.mS);
+    const latC = MERC((this.mN + this.mS) / 2), lonC = (this.lonW + this.lonE) / 2;
+    const NW = llToV(latN, this.lonW, R), NE = llToV(latN, this.lonE, R);
+    const SW = llToV(latS, this.lonW, R), SE = llToV(latS, this.lonE, R);
+    this.center = llToV(latC, lonC, R);
+    this.normal = this.center.clone().normalize();
+    this.radius = Math.max(this.center.distanceTo(NW), this.center.distanceTo(NE),
+                           this.center.distanceTo(SW), this.center.distanceTo(SE));
+    this.worldSize = Math.max(NW.distanceTo(NE), SW.distanceTo(SE), NW.distanceTo(SW));
+    this.angR = Math.asin(Math.min(1, this.radius / R));
+  }
+  ensureKids(){
+    if (this.kids) return;
+    this.kids = [];
+    if (this.z >= MAX_Z) return;
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++)
+      this.kids.push(getTile(this.z + 1, this.x * 2 + i, this.y * 2 + j, this));
+  }
+}
+function getTile(z, x, y, parent){
+  const k = z + '/' + x + '/' + y;
+  let t = tiles.get(k);
+  if (!t) { t = new Tile(z, x, y, parent); tiles.set(k, t); }
+  return t;
+}
+const roots = [];
+for (let x = 0; x < 4; x++) for (let y = 0; y < 4; y++) roots.push(getTile(2, x, y, null));
+
+/* duotone contrast restyle for map tiles — matches the illustration palette */
+const tileVert = /* glsl */`
+  varying vec2 vUv;
+  void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const tileFrag = /* glsl */`
+  uniform sampler2D map; uniform float uOp; uniform float uFade; uniform float uTime; uniform float uBoost;
+  uniform float uDark;
+  varying vec2 vUv;
+  float hash21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  void main(){
+    /* voxel-mosaic materialization: cells land in random order, flash, and settle */
+    vec2 cell = floor(vUv * 12.0);
+    float h = hash21(cell) * 0.92;                 // per-cell landing threshold
+    float t = uFade * 1.35;
+    float land  = clamp((t - h) * 7.0, 0.0, 1.0);
+    float landE = land * land * (3.0 - 2.0 * land);
+    vec2 suv = vUv;
+    suv.x += (h - 0.5) * 0.05 * (1.0 - landE) * uBoost;   // glitch slice until settled
+    vec3 c = texture2D(map, suv).rgb;
+    float L = dot(c, vec3(0.299, 0.587, 0.114));
+    /* HUD-navy remap, high street contrast: bright blocks vs ink streets, glowing highways */
+    float tLand  = smoothstep(0.0004, 0.0022, L);
+    float tBldg  = smoothstep(0.0032, 0.0058, L);
+    float tCarve = smoothstep(0.0066, 0.0105, L);
+    float tLabel = smoothstep(0.018,  0.08,   L);
+    vec3 col = mix(vec3(0.55, 0.59, 0.64), vec3(0.66, 0.69, 0.72), tLand);
+    col = mix(col, vec3(0.58, 0.615, 0.66), tBldg);
+    col = mix(col, vec3(0.44, 0.48, 0.53), tCarve);
+    col = mix(col, vec3(0.90, 0.92, 0.95), tLabel);
+    /* landing flash + shimmering cell seams while assembling */
+    float boot = (1.0 - uFade) * uBoost;
+    float flash = exp(-abs(t - h) * 9.0) * boot;
+    vec2 cf = fract(vUv * 12.0);
+    vec2 ce = min(cf, 1.0 - cf);
+    float seam = (1.0 - smoothstep(0.02, 0.09, min(ce.x, ce.y))) * (1.0 - landE) * uBoost;
+    float pulse = 0.85 + 0.15 * sin(uTime * 26.0 + h * 40.0);
+    col = col * mix(1.0, 1.25 * pulse, flash)
+        + vec3(0.96, 0.97, 0.99) * (flash * 0.5 + seam * 0.16);
+    /* dark theme remap for street tiles */
+    float dL = dot(col, vec3(0.299, 0.587, 0.114));
+    vec3 dtc = (0.010 + pow(1.0 - dL, 3.0) * 0.36) * vec3(0.82, 0.90, 1.06);
+    col = mix(col, dtc, uDark);
+    gl_FragColor = vec4(col, uOp * landE);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;
+function setTileOp(t){
+  if (!t.mesh) return;
+  const u = t.mesh.material.uniforms;
+  u.uOp.value = tileGlobalOp; u.uFade.value = t.fade; u.uTime.value = tm;
+}
+
+function buildTileMesh(t, map){
+  const seg = t.z < 4 ? 14 : (t.z < 8 ? 8 : 6);
+  const pos = [], uv = [], idx = [];
+  const vAt = (i, j, rad) => {
+    const lat = MERC(t.mN + (t.mS - t.mN) * (j / seg));
+    const lon = t.lonW + (t.lonE - t.lonW) * (i / seg);
+    return llToV(lat, lon, rad);
+  };
+  for (let j = 0; j <= seg; j++)
+    for (let i = 0; i <= seg; i++) {
+      const v = vAt(i, j, R * 1.00008);
+      pos.push(v.x, v.y, v.z); uv.push(i / seg, 1 - j / seg);
+    }
+  for (let j = 0; j < seg; j++) for (let i = 0; i < seg; i++) {
+    const a = j * (seg + 1) + i, b = a + 1, c = a + seg + 1, d = c + 1;
+    idx.push(a, c, b, b, c, d);
+  }
+  /* skirts: drop tile edges toward the planet core so LOD seams never show through */
+  const drop = R * 1.00008 - Math.min(t.worldSize * 0.08, R * 0.02);
+  const edgeVerts = [];
+  for (let i = 0; i <= seg; i++) edgeVerts.push([i, 0]);              // N
+  for (let i = 0; i <= seg; i++) edgeVerts.push([i, seg]);            // S
+  for (let j = 0; j <= seg; j++) edgeVerts.push([0, j]);              // W
+  for (let j = 0; j <= seg; j++) edgeVerts.push([seg, j]);            // E
+  const n0 = pos.length / 3;
+  for (const [i, j] of edgeVerts) {
+    const v = vAt(i, j, drop);
+    pos.push(v.x, v.y, v.z); uv.push(i / seg, 1 - j / seg);
+  }
+  const gIdx = (i, j) => j * (seg + 1) + i;
+  const strip = (offset, list) => {
+    for (let k = 0; k < list.length - 1; k++) {
+      const a = gIdx(list[k][0],     list[k][1]),     as = n0 + offset + k;
+      const b = gIdx(list[k + 1][0], list[k + 1][1]), bs = n0 + offset + k + 1;
+      idx.push(a, as, b, b, as, bs);
+    }
+  };
+  strip(0,               edgeVerts.slice(0, seg + 1));
+  strip(seg + 1,         edgeVerts.slice(seg + 1, 2 * (seg + 1)));
+  strip(2 * (seg + 1),   edgeVerts.slice(2 * (seg + 1), 3 * (seg + 1)));
+  strip(3 * (seg + 1),   edgeVerts.slice(3 * (seg + 1)));
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv',       new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { map: { value: map }, uOp: { value: 0 }, uFade: { value: 0 }, uTime: { value: 0 },
+                uDark: { value: themeDark },
+                uBoost: { value: t.z >= 10 ? 1.0 : (t.z >= 6 ? 0.35 : 0.12) } },
+    vertexShader: tileVert, fragmentShader: tileFrag,
+    transparent: true, depthWrite: false, side: THREE.DoubleSide
+  });
+  const mesh = new THREE.Mesh(g, mat);
+  mesh.renderOrder = 10 + t.z;
+  t.mesh = mesh;
+  earthGroup.add(mesh);
+  meshCount++;
+}
+
+const loadQ = [];
+let active = 0;
+function queueLoad(t){ t.state = 1; loadQ.push(t); pump(); }
+function pump(){
+  while (active < 12 && loadQ.length) {
+    loadQ.sort((a, b) => a.z - b.z);
+    const t = loadQ.shift();
+    if (t.state !== 1) continue;
+    t.state = 2; active++;
+    tileLoader.load(tileURL(t), texr => {
+      texr.colorSpace = THREE.SRGBColorSpace;
+      texr.anisotropy = Math.min(AF, 4);
+      buildTileMesh(t, texr);
+      t.state = 3; t.fade = 0; active--; pump();
+    }, undefined, () => {
+      t.state = 4; t.retryAt = performance.now() + 5000; active--; pump();
+    });
+  }
+}
+
+setInterval(() => {                     // keep tiles streaming even when rAF is throttled
+  camera.updateMatrixWorld();
+  tileGlobalOp = 1 - THREE.MathUtils.smoothstep((camera.position.length() - R) / R, 0.5, 1.4);
+  updateLOD();
+  if (visibleTiles) for (const t of visibleTiles) if (t.mesh) {
+    t.fade = Math.min(1, t.fade + 0.3);
+    setTileOp(t);
+  }
+}, 700);
+const _frustum = new THREE.Frustum(), _pv = new THREE.Matrix4();
+const _camDir = new THREE.Vector3(), _sph = new THREE.Sphere();
+function updateLOD(){
+  frame++;
+  if (tileGlobalOp <= 0.01) {
+    if (visibleTiles) { for (const t of visibleTiles) if (t.mesh) t.mesh.visible = false; visibleTiles = null; }
+    return;
+  }
+  const camPos = camera.position, dist = camPos.length();
+  _camDir.copy(camPos).normalize();
+  const horizon   = Math.acos(Math.min(1, R / dist));
+  const projScale = STAGE_H / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+  _frustum.setFromProjectionMatrix(_pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+  const desired = [];
+  const visit = t => {
+    t.lastUsed = frame;
+    if (t.normal.angleTo(_camDir) > horizon + t.angR + 0.08) return;
+    _sph.center.copy(t.center); _sph.radius = t.radius;
+    if (!_frustum.intersectsSphere(_sph)) return;
+    const d  = Math.max(camPos.distanceTo(t.center) - t.radius, (dist - R) * 0.35, 0.001);
+    const px = t.worldSize / d * projScale;
+    if (px > SPLIT_PX && t.z < MAX_Z) {
+      t.ensureKids();
+      if (t.kids.length) { for (const k of t.kids) visit(k); return; }
+    }
+    desired.push(t);
+  };
+  for (const r of roots) visit(r);
+
+  const show = new Set(), now = performance.now();
+  for (const t of desired) {
+    if (t.state === 0 || (t.state === 4 && now > t.retryAt)) queueLoad(t);
+    let anc = t.parent;                    // progressive refinement: load the chain too
+    while (anc && anc.z > 2) {
+      if (anc.state === 0) queueLoad(anc);
+      anc = anc.parent;
+    }
+    let a = t;
+    while (a && a.state !== 3) a = a.parent;
+    if (a) {
+      show.add(a);
+      if (a.fade < 1) {                       // keep coarser layer under a still-fading tile
+        let b = a.parent;
+        while (b && b.state !== 3) b = b.parent;
+        if (b) show.add(b);
+      }
+    }
+  }
+  for (const t of tiles.values()) if (t.mesh) t.mesh.visible = show.has(t);
+  visibleTiles = show;
+  evict();
+}
+function evict(){
+  if (meshCount <= 360) return;
+  const cand = [];
+  for (const t of tiles.values())
+    if (t.mesh && t.z > 2 && !(visibleTiles && visibleTiles.has(t))) cand.push(t);
+  cand.sort((a, b) => a.lastUsed - b.lastUsed);
+  for (const t of cand) {
+    if (meshCount <= 300) break;
+    earthGroup.remove(t.mesh);
+    t.mesh.geometry.dispose();
+    if (t.mesh.material.uniforms.map.value) t.mesh.material.uniforms.map.value.dispose();
+    t.mesh.material.dispose();
+    t.mesh = null; t.state = 0; t.fade = 0;
+    meshCount--;
+  }
+}
+
+/* ================= double-click to dive ================= */
+const raycaster = new THREE.Raycaster(), ndc = new THREE.Vector2();
+const globeSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), R);
+let tween = null, wasAutoRotate = true;
+function slerpDir(a, b, t){
+  const ang = a.angleTo(b);
+  if (ang < 1e-5) return a.clone();
+  const s = Math.sin(ang);
+  return a.clone().multiplyScalar(Math.sin((1 - t) * ang) / s)
+          .add(b.clone().multiplyScalar(Math.sin(t * ang) / s)).normalize();
+}
+const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+renderer.domElement.addEventListener('dblclick', e => {
+  const [nx, ny] = evNDC(e);
+  ndc.set(nx, ny);
+  raycaster.setFromCamera(ndc, camera);
+  const hit = new THREE.Vector3();
+  if (!raycaster.ray.intersectSphere(globeSphere, hit)) return;
+  const to = hit.normalize();
+  if (Math.abs(to.y) > 0.985) { to.y = Math.sign(to.y) * 0.985; to.normalize(); }
+  tween = {
+    fromDir: camera.position.clone().normalize(), toDir: to,
+    fromDist: camera.position.length(),
+    toDist: Math.max(controls.minDistance, R + (camera.position.length() - R) * 0.25),
+    t: 0, dur: 1.15
+  };
+  wasAutoRotate = controls.autoRotate;
+  controls.autoRotate = false;
+});
+const cancelTween = () => {
+  if (tween) { tween = null; controls.autoRotate = wasAutoRotate; }
+  if (typeof DIRECTOR !== 'undefined') { DIRECTOR.seq.length = 0; DIRECTOR.follow = null; }
+};
+renderer.domElement.addEventListener('pointerdown', cancelTween);
+
+/* ================= cinematic scroll zoom (eased in & out) ================= */
+const minAltL = Math.log(controls.minDistance - R);
+const maxAltL = Math.log(controls.maxDistance - R);
+let zTarget = Math.log(camera.position.length() - R);
+let zCur = zTarget, zVel = 0;
+renderer.domElement.addEventListener('wheel', e => {
+  if (!controls.enabled) return;
+  e.preventDefault(); e.stopImmediatePropagation();      // take over from OrbitControls
+  cancelTween();
+  const notches = THREE.MathUtils.clamp(e.deltaY / 100, -4, 4);
+  zTarget = THREE.MathUtils.clamp(zTarget + notches * 0.22, minAltL, maxAltL);
+}, { capture: true, passive: false });
+
+/* ================= TANGIBLE TABLE: 8-phase mission journey ================= */
+const PHASES = [
+  ['EXPLORE',  'ROTATE · ZOOM · TAP A REGION OR ASSET'],
+  ['THREAT',   'THREAT ZONE PULSES — TAP THE ANOMALY FOR TRACK INTEL'],
+  ['FOCUS',    'PINCH / DRAG TO EXPAND — GLOBAL CONTEXT LAYER BELOW LEFT'],
+  ['SENSORS',  'CONTRIBUTING SENSORS TRIANGULATE THE TRACK — VERIFY CONFIDENCE'],
+  ['FORECAST', 'SCRUB FUTURE TIME · COMPARE SCENARIOS · INSPECT RISK'],
+  ['RESPOND',  'SET CONSTRAINTS · REVIEW ROUTES · APPROVE THE RESPONSE'],
+  ['OPERATE',  'ACTIVE ROUTE · DEPLOYMENT ZONE · PROTECTED AREAS · CONDITIONS'],
+  ['REPLAY',   'SCRUB THE EVENT · DECISION POINTS · PREDICTED VS ACTUAL']
+];
+let PHASE = 0, scenario = 'A', scrubT = 0, approvedIdx = -1, selRoute = 0, opProgress = 0;
+let panelMode = 'none', selRegion = null, verifyBoost = 0;
+const navEl = document.getElementById('nav'), hintEl = document.getElementById('phasehint');
+const scrubEl = document.getElementById('scrub'), scrubR = document.getElementById('scrubR');
+const scrubV = document.getElementById('scrubV'), scrubLb = document.getElementById('scrubL');
+const ctxEl = document.getElementById('ctx'), ctxVp = document.querySelector('#ctx .vp');
+PHASES.forEach((p, i) => {
+  const d = document.createElement('div');
+  d.className = 'ph';
+  d.innerHTML = `<b>${String(i + 1).padStart(2, '0')}</b>${p[0]}`;
+  d.onclick = () => setPhase(i);
+  navEl.appendChild(d);
+});
+scrubR.addEventListener('input', () => { scrubT = +scrubR.value; DIRECTOR.userScrub = true; });
+/* timeline sparkline (JD-style actual/predicted curves) */
+{
+  let pA = '', pP = '';
+  for (let x = 0; x <= 740; x += 10) {
+    const t = x / 740;
+    const ya = 17 + 9 * Math.sin(t * 5.2) * Math.cos(t * 2.1 + 1.2);
+    const yp = 17 + 9 * Math.sin(t * 5.2 + 0.7) * Math.cos(t * 1.7);
+    pA += (x ? 'L' : 'M') + x + ',' + ya.toFixed(1);
+    pP += (x ? 'L' : 'M') + x + ',' + yp.toFixed(1);
+  }
+  document.getElementById('sparkA').setAttribute('d', pA);
+  document.getElementById('sparkP').setAttribute('d', pP);
+}
+document.getElementById('scenRow').addEventListener('click', e => {
+  const t = e.target.closest('[data-s]'); if (!t) return;
+  scenario = t.dataset.s;
+  document.querySelectorAll('#scenRow div').forEach(x => x.classList.toggle('on', x === t));
+});
+document.getElementById('domains').addEventListener('click', e => {
+  const t = e.target.closest('.dom'); if (!t || !t.dataset.d) return;
+  t.classList.toggle('on');
+  dom[t.dataset.d] = t.classList.contains('on');
+  orbitRoot.visible = dom.space;
+  shipMesh.visible = dom.sea;
+});
+const dom = { space: true, sea: true, net: true };
+
+/* ---- dark / light theme switcher ---- */
+const themeBtnEl = document.getElementById('themeBtn');
+function setTheme(d){
+  themeDark = d ? 1 : 0;
+  document.body.classList.toggle('dark', !!d);
+  scene.background = new THREE.Color(d ? 0x0a0b0d : 0xe7ebf0);
+  globeMat.uniforms.uDark.value = themeDark;
+  earthGroup.traverse(o => {
+    if (o.material && o.material.uniforms && o.material.uniforms.uDark)
+      o.material.uniforms.uDark.value = themeDark;
+  });
+  if (voxMesh) {
+    voxMesh.material.color.setHex(d ? 0xb9c0ca : 0xffffff);
+    voxMesh.material.envMapIntensity = d ? 0.32 : 0.5;
+  }
+  hemiL.intensity = d ? 0.80 : 1.0;
+  dirL.intensity  = d ? 0.90 : 1.05;
+  themeBtnEl.textContent = d ? 'LIGHT' : 'DARK';
+  themeBtnEl.classList.toggle('on', !!d);
+}
+themeBtnEl.addEventListener('click', () => setTheme(!themeDark));
+setTheme(CFG.dark ? 1 : 0);                    // CMS decides the default skin
+
+/* ================= CMS bridge: live control from cms.html ================= */
+let cmsPickMode = false;
+let hsObjs = [];
+const cmsBC = ('BroadcastChannel' in window) ? new BroadcastChannel('mtcms') : null;
+function buildHotspots(){
+  for (const o of hsObjs) { scene.remove(o.spr); o.spr.material.dispose(); }
+  hsObjs = [];
+  for (const hs of (CFG.hotspots || [])) {
+    if (!isFinite(hs.lat) || !isFinite(hs.lon)) continue;
+    const m = new THREE.SpriteMaterial({ map: headTex, color: new THREE.Color(hs.col || CFG.accent),
+      transparent: true, depthWrite: false });
+    const spr = new THREE.Sprite(m);
+    spr.position.copy(llDeg(+hs.lat, +hs.lon, R * 1.006));
+    spr.scale.set(3.2, 3.2, 1);
+    spr.renderOrder = 56;
+    scene.add(spr);
+    hsObjs.push({ hs, spr });
+  }
+}
+function applyCfg(){
+  document.getElementById('diag').style.display = CFG.hud.diag ? '' : 'none';
+  document.getElementById('deco').style.display = CFG.hud.deco ? '' : 'none';
+  document.getElementById('phasehint').style.display = CFG.hud.hint ? '' : 'none';
+  mclockEl.style.display = CFG.hud.clock ? '' : 'none';
+  document.querySelector('#banner .bt').textContent = CFG.txt.banner;
+  const stl = document.querySelector('.sidetx.stl'), str = document.querySelector('.sidetx.str');
+  if (stl) stl.textContent = CFG.txt.sideL;
+  if (str) str.textContent = CFG.txt.sideR;
+  document.documentElement.style.setProperty('--violet', CFG.accent);
+  document.body.style.setProperty('--violet', CFG.accent);
+  bloomPass.strength = +CFG.anim.bloom;
+  const sw = document.querySelector('.sweep');
+  if (sw) sw.style.animationDuration = CFG.anim.sweepDur + 's';
+  if (PHASE === 0) document.getElementById('bannerSub').textContent = '01 · ' + PHASES[0][0];
+  buildHotspots();
+}
+if (cmsBC) cmsBC.onmessage = e => {
+  const m = e.data || {};
+  if (m.type === 'cfg') { CFG = cmsMerge(CMS_DEFAULTS, m.cfg); applyCfg(); if ((CFG.dark ? 1 : 0) !== themeDark) setTheme(CFG.dark ? 1 : 0); }
+  if (m.type === 'pick') { cmsPickMode = true; }
+  if (m.type === 'pickCancel') { cmsPickMode = false; }
+  if (m.type === 'ping') cmsBC.postMessage({ type: 'pong' });
+};
+function hsTick(altFrac){
+  for (const o of hsObjs) {
+    const on = altFrac <= (+o.hs.minAlt || 1.5);
+    o.spr.visible = on;
+    if (on) {
+      const p = 1 + 0.25 * Math.sin(tm * 3.1 + o.spr.position.x);
+      o.spr.scale.set(3.2 * p, 3.2 * p, 1);
+      o.spr.material.opacity = 0.65 + 0.35 * Math.sin(tm * 3.1);
+    }
+  }
+}
+function hsHit(nx, ny, altFrac){
+  const v2 = new THREE.Vector3();
+  for (const o of hsObjs) {
+    if (!o.spr.visible) continue;
+    if (o.spr.position.clone().normalize().dot(camera.position.clone().normalize()) < 0.25) continue;
+    v2.copy(o.spr.position).project(camera);
+    if (v2.z > 1) continue;
+    if (Math.hypot((v2.x - nx) / 2 * STAGE_W, (v2.y - ny) / 2 * STAGE_H) < 30) {
+      const rows = (o.hs.rows || []).map(r => Array.isArray(r) ? r : String(r).split('|'));
+      const pp = popAt(v => v.copy(o.spr.position), o.hs.title || o.hs.name || 'HOTSPOT', rows, 0);
+      pp.until = tm + 9;
+      voxRipples.push({ d: o.spr.position.clone().normalize(), t0: tm });
+      SFX.tick();
+      return true;
+    }
+  }
+  return false;
+}
+setTimeout(applyCfg, 50);
+
+/* ---- primary scripted threat (Moscow → Dubai) ---- */
+const primary = { arc: null };
+function primaryAn(){ return anomalies.find(a => a.primary) || null; }
+function ensurePrimary(){
+  const an = primaryAn();
+  if (an) return an;
+  if (!primary.arc || (primary.arc.done && tm - primary.arc.doneAt > 2)) primary.arc = spawnArcTo(5, 14, true, true);
+  return null;
+}
+
+/* ---- generic phase panel ---- */
+function setPanel(html){
+  panelMode = 'phase';
+  panel.innerHTML = `<div class="x">&times;</div>` + html;
+  panel.classList.add('open');
+  panel.querySelector('.x').onclick = () => { panel.classList.remove('open'); panelMode = 'none'; };
+}
+const fmt = n => String(n).padStart(2, '0');
+
+/* ---- phase 4: sensor triangulation ---- */
+const sensorsGrp = new THREE.Group(); sensorsGrp.visible = false; scene.add(sensorsGrp);
+let senGeo = null, senLabels = [];
+const _t1 = new THREE.Vector3(), _t2 = new THREE.Vector3();
+function buildSensors(){
+  while (sensorsGrp.children.length) {
+    const o = sensorsGrp.children.pop();
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); }
+  }
+  senGeo = new THREE.BufferGeometry();
+  senGeo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(18), 3));
+  const line = new THREE.LineSegments(senGeo, new THREE.LineBasicMaterial({
+    color: 0x8fa3b8, transparent: true, opacity: 0.6, depthWrite: false }));
+  line.renderOrder = 57; line.frustumCulled = false;
+  sensorsGrp.add(line);
+  senLabels = ['SBIRS GEO-4', 'KH-11 OPTICAL', 'GND · RIYADH'].map(t => {
+    const sp = makeLabel(t, true); sp.material.opacity = 0; sensorsGrp.add(sp); return sp;
+  });
+}
+function tickSensors(an){
+  if (!senGeo || !an) return;
+  const a = senGeo.attributes.position.array;
+  sats[0].sp.getWorldPosition(_t1);
+  sats[7].sp.getWorldPosition(_t2);
+  const g3 = llDeg(24.7, 46.7, R * 1.004);
+  const pts = [_t1, an.pos, _t2, an.pos, g3, an.pos];
+  for (let i = 0; i < 6; i++) { a[i * 3] = pts[i].x; a[i * 3 + 1] = pts[i].y; a[i * 3 + 2] = pts[i].z; }
+  senGeo.attributes.position.needsUpdate = true;
+  const mids = [[_t1, an.pos], [_t2, an.pos], [g3, an.pos]];
+  senLabels.forEach((sp, i) => {
+    sp.position.copy(mids[i][0]).lerp(mids[i][1], 0.45).multiplyScalar(1.015);
+    sp.material.opacity = arcFade * 0.85;
+  });
+}
+
+/* ---- phases 6/7: response routes ---- */
+const routesGrp = new THREE.Group(); routesGrp.visible = false; scene.add(routesGrp);
+const ROUTE_DEFS = [
+  { from: 15, name: 'ALPHA — RIYADH STRIKE',  eta: 14, risk: 26 },
+  { from: 16, name: 'BRAVO — CAIRO WING',     eta: 27, risk: 8  },
+  { from: 10, name: 'CHARLIE — DELHI NAVAL',  eta: 19, risk: 15 }
+];
+let routeObjs = [], unitSpr = null, depRing = null, depMat = null;
+const depFrag = /* glsl */`
+  uniform float uT; uniform float uOp; varying vec2 vUv;
+  void main(){
+    float r = length(vUv - 0.5) * 2.0;
+    float k = fract(uT);
+    float a = (1.0 - smoothstep(0.0, 0.12, abs(r - k * 0.9))) * (1.0 - k);
+    a += (1.0 - smoothstep(0.0, 0.045, abs(r - 0.52))) * 0.55;
+    gl_FragColor = vec4(vec3(0.52, 0.62, 0.78), clamp(a, 0.0, 1.0) * uOp);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;
+function routePath(fromIdx){
+  const A = llDeg(CITIES[fromIdx][0], CITIES[fromIdx][1], 1);
+  const B = llDeg(25.2, 55.3, 1);
+  const pts = [];
+  for (let i = 0; i < 40; i++) {
+    const t = i / 39;
+    pts.push(slerpDir(A, B, t).multiplyScalar(R * (1.006 + 0.045 * Math.sin(Math.PI * t))));
+  }
+  return pts;
+}
+function buildRoutes(){
+  while (routesGrp.children.length) {
+    const o = routesGrp.children.pop();
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); }
+  }
+  routeObjs = []; unitSpr = null; depRing = null;
+  ROUTE_DEFS.forEach(def => {
+    const pts = routePath(def.from);
+    const g = new THREE.BufferGeometry().setFromPoints(pts);
+    const line = new THREE.Line(g, new THREE.LineDashedMaterial({
+      color: 0x8fa3b8, transparent: true, opacity: 0.55,
+      dashSize: 2.6, gapSize: 1.9, depthWrite: false }));
+    line.computeLineDistances(); line.renderOrder = 57;
+    routesGrp.add(line);
+    const lab = makeLabel(def.name.split(' — ')[0], true);
+    lab.position.copy(pts[20]).multiplyScalar(1.02);
+    lab.material.opacity = 0.85;
+    routesGrp.add(lab);
+    routeObjs.push({ def, line, lab, pts });
+  });
+  selectRoute(selRoute);
+}
+function selectRoute(i){
+  selRoute = i;
+  routeObjs.forEach((r, j) => {
+    r.line.material.opacity = j === i ? 0.95 : 0.22;
+    r.line.material.color.set(j === i ? 0x5d7fa8 : 0xb2bcc9);
+    r.lab.material.opacity = j === i ? 0.95 : 0.35;
+  });
+}
+function approveRoute(i){
+  approvedIdx = i; opProgress = 0;
+  routeObjs.forEach((r, j) => { r.line.visible = j === i; r.lab.visible = j === i; });
+  const r = routeObjs[i];
+  r.line.material = new THREE.LineBasicMaterial({ color: 0x6f93c4, transparent: true, opacity: 0.95, depthWrite: false });
+  const sm = new THREE.SpriteMaterial({ map: headTex, color: 0x6f93c4, transparent: true, depthWrite: false });
+  unitSpr = new THREE.Sprite(sm); unitSpr.scale.set(4, 4, 1); unitSpr.renderOrder = 60;
+  routesGrp.add(unitSpr);
+  depMat = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uOp: { value: 1 } },
+    vertexShader: pulseVert, fragmentShader: depFrag, transparent: true, depthWrite: false });
+  depRing = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), depMat);
+  const p = llDeg(25.2, 55.3, R * 1.003);
+  depRing.position.copy(p);
+  depRing.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), p.clone().normalize());
+  depRing.renderOrder = 55;
+  routesGrp.add(depRing);
+}
+
+/* ---- phase 7: protected areas ---- */
+let protectedCs = [];
+function setProtected(on){
+  if (on && !protectedCs.length) {
+    [[24.7, 46.7], [24.0, 54.5]].forEach(([la, lo]) => {
+      const c = findCountryAt(lo, la);
+      if (c) { const e = buildExt(c); e.root.visible = true; e.ambient = false;
+        e.outlineMat.color.set(0x7fa88f); activeExts.add(c); protectedCs.push(c); }
+    });
+  }
+  if (!on) {
+    protectedCs.forEach(c => { if (c.ext && !c.threatAn) { c.ext.target = 0; c.ext.outlineMat.color.set(0x5d6b80); } });
+    protectedCs = [];
+  }
+}
+
+/* ---- phase 5: forecast ghosts ---- */
+let ghostSprs = [];
+function tickForecast(an){
+  const paths = an && an.pred ? an.pred.paths : [];
+  while (ghostSprs.length < paths.length) {
+    const sm = new THREE.SpriteMaterial({ map: headTex, color: 0xb08a6c, transparent: true, depthWrite: false });
+    const sp = new THREE.Sprite(sm); sp.scale.set(2.2, 2.2, 1); sp.renderOrder = 60;
+    scene.add(sp); ghostSprs.push(sp);
+  }
+  const k = scrubT / 60;
+  ghostSprs.forEach((sp, i) => {
+    const p = paths[i];
+    if (!p || PHASE !== 4) { sp.visible = false; return; }
+    const on = scenario === 'A' ? i < Math.ceil(paths.length / 2) : i >= Math.floor(paths.length / 2);
+    p.mat.uniforms.uProb.value = on ? 1.0 : 0.18;
+    const lk = THREE.MathUtils.clamp((k - p.d0) / (p.d1 - p.d0), 0, 1);
+    sp.visible = on && lk > 0.01;
+    if (sp.visible) {
+      const f = lk * (p.pts.length - 1), i0 = Math.min(Math.floor(f), p.pts.length - 2);
+      sp.position.copy(p.pts[i0]).lerp(p.pts[i0 + 1], f - i0);
+      sp.material.opacity = arcFade * 0.9;
+    }
+  });
+}
+
+/* ---- phase 8: replay ---- */
+const replayGrp = new THREE.Group(); replayGrp.visible = false; scene.add(replayGrp);
+let repHead = null, repMarkers = [], repBuiltFor = null;
+const REP_EVENTS = [[0.08, 'DETECTED'], [0.34, 'CLASSIFIED'], [0.66, 'RESPONSE APPROVED'], [0.96, 'NEUTRALIZED']];
+function buildReplay(an){
+  if (!an || repBuiltFor === an) return;
+  repBuiltFor = an;
+  while (replayGrp.children.length) {
+    const o = replayGrp.children.pop();
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); }
+  }
+  const g = new THREE.BufferGeometry().setFromPoints(an.path);
+  const actual = new THREE.Line(g, new THREE.LineBasicMaterial({
+    color: 0x77839a, transparent: true, opacity: 0.85, depthWrite: false }));
+  actual.renderOrder = 57;
+  replayGrp.add(actual);
+  const sm = new THREE.SpriteMaterial({ map: headTex, color: 0xb06a5c, transparent: true, depthWrite: false });
+  repHead = new THREE.Sprite(sm); repHead.scale.set(3.6, 3.6, 1); repHead.renderOrder = 60;
+  replayGrp.add(repHead);
+  repMarkers = REP_EVENTS.map(([f, txt]) => {
+    const sp = makeLabel(txt, true);
+    const i0 = Math.round(f * (an.path.length - 1));
+    sp.position.copy(an.path[i0]).multiplyScalar(1.03);
+    sp.material.opacity = 0;
+    replayGrp.add(sp);
+    return { sp, f };
+  });
+}
+function tickReplay(an){
+  if (!an || !repHead) return;
+  const k = scrubT / 60;
+  const f = k * (an.path.length - 1), i0 = Math.min(Math.floor(f), an.path.length - 2);
+  repHead.position.copy(an.path[i0]).lerp(an.path[i0 + 1], f - i0);
+  repMarkers.forEach(m => {
+    m.sp.material.opacity = k >= m.f ? (0.5 + 0.5 * Math.abs(Math.sin(tm * 3)) * (Math.abs(k - m.f) < 0.06 ? 1 : 0.4)) * arcFade : 0;
+  });
+}
+
+/* ---- phase panels ---- */
+function alertRows(){
+  const an = primaryAn();
+  const tte = an ? Math.max(0, 90 - Math.round(tm - an.t0)) : '--';
+  return an ? `
+    <table>
+    <tr><td>OBJECT TYPE</td><td>${an.data.type}</td></tr>
+    <tr><td>CONFIDENCE</td><td>${an.data.conf + Math.round(verifyBoost)}%</td></tr>
+    <tr><td>LOCATION</td><td>${an.data.track[5].ll}</td></tr>
+    <tr><td>TRAJECTORY</td><td>${an.data.origin} → ${an.data.dest}</td></tr>
+    <tr><td>TIME TO ESCALATION</td><td>T-${fmt(Math.floor(tte / 60))}:${fmt(tte % 60)}</td></tr>
+    </table>` : `<table><tr><td>SCANNING</td><td>NO ACTIVE THREAT</td></tr></table>`;
+}
+function phasePanel(){
+  const an = primaryAn();
+  switch (PHASE) {
+    case 0: return setPanel(`
+      <div class="sub">TABLE · SITUATION BOARD</div><h3>${selRegion ? selRegion.name : CFG.txt.watch}</h3>
+      <div class="sec"><h4>ALERT FEED</h4><div id="dynA">${alertRows()}</div></div>
+      <div class="sec"><h4>DOMAINS</h4><table>
+        <tr><td>ORBITAL ASSETS</td><td>${sats.length}</td></tr>
+        <tr><td>VESSELS (LIVE AIS)</td><td>${shipCount}</td></tr>
+        <tr><td>NETWORK TRACKS</td><td>${arcs.length}</td></tr></table></div>`);
+    case 2: return setPanel(`
+      <div class="sub">FOCUS ZONE</div><h3>REGIONAL VIEW</h3>
+      <div class="sec"><h4>GESTURES</h4><table>
+        <tr><td>PINCH / SCROLL</td><td>EXPAND ZONE</td></tr>
+        <tr><td>DRAG</td><td>PAN REGION</td></tr>
+        <tr><td>DOUBLE-TAP</td><td>DIVE</td></tr></table></div>
+      <div class="sec"><h4>CONTEXT</h4><div id="dynA">${alertRows()}</div></div>`);
+    case 3: return setPanel(`
+      <div class="sub">TRACK ${an ? an.data.id : ''}</div><h3>SENSOR FUSION</h3>
+      <div class="sec"><h4>CONTRIBUTING SENSORS</h4><table>
+        <tr><td>SBIRS GEO-4</td><td id="s1v">${88 + Math.round(verifyBoost * 0.3)}%</td></tr></table>
+        <div class="bar"><i style="width:${88 + verifyBoost * 0.3}%"></i></div>
+        <table><tr><td>KH-11 OPTICAL</td><td>${74 + Math.round(verifyBoost * 0.6)}%</td></tr></table>
+        <div class="bar"><i style="width:${74 + verifyBoost * 0.6}%"></i></div>
+        <table><tr><td>GND · RIYADH</td><td>${63 + Math.round(verifyBoost)}%</td></tr></table>
+        <div class="bar"><i style="width:${Math.min(97, 63 + verifyBoost)}%"></i></div></div>
+      <div class="sec"><h4>FUSION</h4><table>
+        <tr><td>COMBINED CONFIDENCE</td><td>${an ? Math.min(99, an.data.conf + Math.round(verifyBoost)) : '--'}%</td></tr>
+        <tr><td>SOURCE AGREEMENT</td><td>${verifyBoost > 0 ? 'VERIFIED' : 'UNVERIFIED'}</td></tr></table></div>
+      <div class="dismiss" id="verifyBtn">RUN CROSS-SOURCE VERIFY</div>`);
+    case 4: return setPanel(`
+      <div class="sub">PREDICTIVE ENVELOPE</div><h3>FORECAST</h3>
+      <div class="sec"><h4>HORIZON</h4><div id="dynA"></div></div>
+      <div class="sec"><h4>SCENARIO ${scenario}</h4><table>
+        <tr><td>BRANCH FAMILY</td><td>${scenario === 'A' ? 'COASTAL APPROACH' : 'INLAND SWING'}</td></tr></table></div>`);
+    case 5: return setPanel(`
+      <div class="sub">RESPONSE PLANNER</div><h3>OPTIONS</h3>
+      <div class="sec"><h4>CONSTRAINTS</h4>
+        <div class="scen" style="display:flex;gap:8px">
+          <div id="cT" class="dismiss" style="margin-top:0">MIN TIME</div>
+          <div id="cR" class="dismiss" style="margin-top:0">MIN RISK</div></div></div>
+      <div class="sec"><h4>ROUTES</h4><div id="dynA"></div></div>
+      <div class="dismiss" id="approveBtn">APPROVE SELECTED RESPONSE</div>`);
+    case 6: return setPanel(`
+      <div class="sub">MISSION ACTIVE</div><h3>${approvedIdx >= 0 ? ROUTE_DEFS[approvedIdx].name : 'STANDBY'}</h3>
+      <div class="sec"><h4>STATUS</h4><div id="dynA"></div></div>
+      <div class="sec"><h4>CONDITIONS</h4><div id="dynB"></div></div>`);
+    case 7: return setPanel(`
+      <div class="sub">AFTER-ACTION</div><h3>EVENT REPLAY</h3>
+      <div class="sec"><h4>DECISION POINTS</h4><table>
+        ${REP_EVENTS.map(([f, t]) => `<tr><td>T+${fmt(Math.round(f * 60))} MIN</td><td>${t}</td></tr>`).join('')}
+      </table></div>
+      <div class="sec"><h4>OUTCOME</h4><table>
+        <tr><td>PREDICTED PATH ERROR</td><td>4.2 KM</td></tr>
+        <tr><td>RESPONSE TIME</td><td>${approvedIdx >= 0 ? ROUTE_DEFS[approvedIdx].eta : 19} MIN</td></tr>
+        <tr><td>ASSESSMENT</td><td>WITHIN ENVELOPE</td></tr></table></div>`);
+  }
+  panel.classList.remove('open'); panelMode = 'none';
+}
+function wirePhaseButtons(){
+  const vb = document.getElementById('verifyBtn');
+  if (vb) vb.onclick = () => { verifyBoost = Math.min(30, verifyBoost + 10); phasePanel(); wirePhaseButtons(); };
+  const ct = document.getElementById('cT'), cr = document.getElementById('cR');
+  if (ct) ct.onclick = () => { selectRoute(ROUTE_DEFS.reduce((b, d, i) => d.eta < ROUTE_DEFS[b].eta ? i : b, 0)); refreshRouteRows(); };
+  if (cr) cr.onclick = () => { selectRoute(ROUTE_DEFS.reduce((b, d, i) => d.risk < ROUTE_DEFS[b].risk ? i : b, 0)); refreshRouteRows(); };
+  const ab = document.getElementById('approveBtn');
+  if (ab) ab.onclick = () => { approveRoute(selRoute); setPhase(6); };
+  refreshRouteRows();
+}
+function refreshRouteRows(){
+  const d = document.getElementById('dynA');
+  if (PHASE === 5 && d) d.innerHTML = ROUTE_DEFS.map((r, i) => `
+    <table style="opacity:${i === selRoute ? 1 : 0.5}"><tr>
+      <td>${i === selRoute ? '▸ ' : ''}${r.name}</td><td>ETA ${r.eta} MIN · RISK ${r.risk}%</td>
+    </tr></table>
+    <div class="bar"><i style="width:${100 - r.risk * 2}%"></i></div>`).join('');
+}
+
+/* ---- region tap (phase 1) ---- */
+function tableTap(nx, ny){
+  if (PHASE !== 0) return;
+  raycaster.setFromCamera(new THREE.Vector2(nx, ny), camera);
+  const hit = new THREE.Vector3();
+  if (!raycaster.ray.intersectSphere(globeSphere, hit)) return;
+  const [la, lo] = vecLL(hit);
+  const c = findCountryAt(lo, la);
+  if (c) { selRegion = c; phasePanel(); }
+}
+
+/* ---- phase switching ---- */
+function setPhase(i){
+  PHASE = i;
+  [...navEl.children].forEach((d, j) => d.classList.toggle('on', j === i));
+  hintEl.textContent = '/// ' + PHASES[i][1];
+  hintEl.style.animation = 'none'; void hintEl.offsetWidth;
+  hintEl.style.animation = 'fadeUp .45s both';
+  const bs = document.getElementById('bannerSub');
+  bs.textContent = String(i + 1).padStart(2, '0') + ' · ' + PHASES[i][0];
+  bs.style.animation = 'none'; void bs.offsetWidth;
+  bs.style.animation = 'fadeUp .45s both';
+  scrubEl.classList.toggle('show', i === 4 || i === 7);
+  scrubLb.textContent = i === 7 ? 'EVENT REPLAY' : 'FORECAST HORIZON';
+  document.getElementById('scenRow').style.display = i === 4 ? 'flex' : 'none';
+  scrubT = 0; scrubR.value = 0;
+  sensorsGrp.visible = i === 3;
+  routesGrp.visible = i === 5 || i === 6;
+  replayGrp.visible = i === 7;
+  setProtected(i === 6);
+  if (i >= 1) ensurePrimary();
+  if (i === 3) buildSensors();
+  if (i === 5) { if (!routeObjs.length || approvedIdx >= 0) { approvedIdx = -1; buildRoutes(); } }
+  if (i === 6 && approvedIdx < 0) { if (!routeObjs.length) buildRoutes(); approveRoute(selRoute); }
+  if (i === 7) { const an = primaryAn(); if (an) buildReplay(an); }
+  if (i === 1) { const an = primaryAn(); if (an) openPanel(an); else phasePanel(); }
+  else phasePanel();
+  wirePhaseButtons();
+  directorSync(i);
+  document.body.classList.remove('phasepop'); void document.body.offsetWidth;
+  document.body.classList.add('phasepop');
+  SFX.phase();
+}
+
+/* ================= SFX: mechanical-futuristic synth, deep pitch ================= */
+const SFX = (() => {
+  let ac = null, master = null;
+  const ensure = () => {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      master = ac.createGain(); master.gain.value = 0.5; master.connect(ac.destination);
+    }
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  };
+  const env = (g, t, a, d, v) => {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.001, v), t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+  };
+  const osc = (type, f0, f1, a, d, v) => {
+    try {
+      const c = ensure(), t = c.currentTime;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(f0, t);
+      o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t + a + d);
+      env(g, t, a, d, v);
+      o.connect(g); g.connect(master);
+      o.start(t); o.stop(t + a + d + 0.05);
+    } catch (e) {}
+  };
+  const noise = (dur, fc, v, q) => {
+    try {
+      const c = ensure(), t = c.currentTime;
+      const b = c.createBuffer(1, Math.max(1, c.sampleRate * dur), c.sampleRate);
+      const ch = b.getChannelData(0);
+      for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+      const src = c.createBufferSource(); src.buffer = b;
+      const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = fc; f.Q.value = q || 1.2;
+      const g = c.createGain(); env(g, t, 0.004, dur, v);
+      src.connect(f); f.connect(g); g.connect(master);
+      src.start(t);
+    } catch (e) {}
+  };
+  return {
+    unlock(){ try { ensure(); } catch (e) {} },
+    tick(){ noise(0.045, 2600, 0.16, 2.2); osc('square', 300, 170, 0.002, 0.05, 0.05); },
+    thump(){ osc('sine', 125, 40, 0.006, 0.30, 0.5); noise(0.08, 650, 0.10, 1); },
+    phase(){ osc('sine', 92, 52, 0.01, 0.36, 0.42); noise(0.11, 1400, 0.13, 1.6);
+             setTimeout(() => noise(0.05, 2800, 0.11, 2.4), 75); },
+    ping(){ osc('sine', 660, 640, 0.004, 0.4, 0.09); },
+    alarm(){ osc('sawtooth', 68, 145, 0.05, 0.5, 0.2);
+             setTimeout(() => osc('sawtooth', 68, 145, 0.05, 0.5, 0.19), 330); },
+    boom(){ osc('sine', 95, 24, 0.012, 1.2, 0.75); noise(0.7, 280, 0.32, 0.7);
+            setTimeout(() => noise(0.3, 1200, 0.12, 1), 60); }
+  };
+})();
+document.addEventListener('pointerdown', e => {
+  SFX.unlock();
+  if (e.target.closest('.ph, .dom, #cta, #panel .dismiss, #panel .x, #scrub .scen div, #scrub input')) SFX.tick();
+}, true);
+
+/* ================= mission director: guided incident cinematic ================= */
+const BEATS = [
+  { cta: '',                  obj: '' },
+  { cta: 'VERIFY TRACK',      obj: 'ANOMALY DETECTED — INSPECT TRACK INTEL',    arm: 1.0 },
+  { cta: 'RUN SENSOR FUSION', obj: 'SECTOR FOCUSED — CONFIRM THE TRACK',        arm: 1.4 },
+  { cta: 'SIMULATE FUTURES',  obj: 'TRIANGULATING — CONFIDENCE RISING',         arm: 2.6 },
+  { cta: 'PLAN RESPONSE',     obj: 'FORECAST SWEEP — COMPARE SCENARIOS',        arm: 4.6 },
+  { cta: 'AUTHORIZE ROUTE ▸', obj: 'SELECT A ROUTE — REVIEW ETA AND RISK',      arm: 1.6, danger: true },
+  { cta: 'MISSION DEBRIEF',   obj: 'INTERCEPT IN FLIGHT — TRACK CONVERGENCE',   op: true },
+  { cta: 'NEW WATCH ↺',       obj: 'AFTER-ACTION — DECISIONS VS OUTCOME',       arm: 2.0 }
+];
+const DIRECTOR = { beat: 0, t: 0, spawned: false, userScrub: false, missionT0: -1,
+                   seq: [], follow: null };
+const ctaEl = document.getElementById('cta');
+const mclockEl = document.getElementById('mclock');
+const alertfxEl = document.getElementById('alertfx');
+
+/* ---- world-anchored pop-up callouts ---- */
+const popsEl = document.getElementById('pops');
+const pops = [];
+const _pw = new THREE.Vector3(), _pj = new THREE.Vector3();
+function popAt(getPos, title, rows, delay){
+  const el = document.createElement('div');
+  el.className = 'pop';
+  el.innerHTML = `<h5>${title}</h5>` +
+    rows.map(r => `<div class="r"><em>${r[0]}</em>${r[1]}</div>`).join('') +
+    `<i class="stem"></i>`;
+  popsEl.appendChild(el);
+  const p = { el, getPos, born: tm + (delay || 0), on: false };
+  pops.push(p);
+  return p;
+}
+function clearPops(){
+  for (const p of pops) { p.el.classList.remove('on'); setTimeout(() => p.el.remove(), 450); }
+  pops.length = 0;
+}
+function tickPops(){
+  const camD = camera.position.clone().normalize();
+  for (const p of pops) {
+    if (tm < p.born) continue;
+    if (!p.on) { p.on = true; requestAnimationFrame(() => p.el.classList.add('on')); }
+    if (p.until && tm > p.until) {
+      p.el.classList.remove('on'); const el = p.el; setTimeout(() => el.remove(), 450);
+      pops.splice(pops.indexOf(p), 1); continue;
+    }
+    const w = p.getPos(_pw);
+    if (!w) { p.el.style.opacity = 0; continue; }
+    const facing = _pj.copy(w).normalize().dot(camD);
+    _pj.copy(w).project(camera);
+    if (_pj.z > 1 || facing < 0.12) { p.el.style.opacity = 0; continue; }
+    p.el.style.opacity = '';
+    p.el.style.left = ((_pj.x + 1) / 2 * STAGE_W) + 'px';
+    p.el.style.top  = ((1 - (_pj.y + 1) / 2) * STAGE_H) + 'px';
+  }
+}
+const popAnom = v => { const an = primaryAn(); return an ? v.copy(an.pos) : null; };
+const popLL = (la, lo) => { const q = llDeg(la, lo, R * 1.01); return v => v.copy(q); };
+const popSat = i => v => { sats[i].sp.getWorldPosition(v); return v; };
+const popArc = v => {
+  const a = primary.arc;
+  if (!a || a.done) return popAnom(v);
+  const f = THREE.MathUtils.clamp((tm - a.t0) / a.dur, 0, 1) * (a.pts.length - 1);
+  const i0 = Math.min(Math.floor(f), a.pts.length - 2);
+  return v.copy(a.pts[i0]).lerp(a.pts[i0 + 1], f - i0);
+};
+const popUnit = v => (approvedIdx >= 0 && unitSpr) ? v.copy(unitSpr.position) : null;
+
+/* ---- cinematic camera: chase + sequences ---- */
+const _fp = new THREE.Vector3(), _fb = new THREE.Vector3();
+function followArcTick(){
+  const a = primary.arc;
+  if (!a || a.done) { DIRECTOR.follow = null; return; }
+  const f = THREE.MathUtils.clamp((tm - a.t0) / a.dur, 0, 1) * (a.pts.length - 1);
+  const i0 = Math.min(Math.floor(f), a.pts.length - 2);
+  _fp.copy(a.pts[i0]).lerp(a.pts[i0 + 1], f - i0).normalize();
+  _fb.copy(a.pts[Math.max(0, i0 - 8)]).normalize();
+  _fp.multiplyScalar(0.38).add(_fb.multiplyScalar(0.62)).normalize();
+  camera.position.lerp(_fp.multiplyScalar(R + 46), 0.05);
+}
+function followUnitTick(){
+  if (approvedIdx < 0 || !unitSpr) return;
+  _fp.copy(unitSpr.position).normalize().multiplyScalar(R * 1.42);
+  camera.position.lerp(_fp, 0.035);
+}
+function flyToLL(la, lo, alt, dur){
+  const to = llDeg(la, lo, 1).normalize();
+  if (Math.abs(to.y) > 0.985) { to.y = Math.sign(to.y) * 0.985; to.normalize(); }
+  tween = { fromDir: camera.position.clone().normalize(), toDir: to,
+            fromDist: camera.position.length(), toDist: R * (1 + alt), t: 0, dur: dur || 2.2 };
+  wasAutoRotate = controls.autoRotate;
+  controls.autoRotate = false;
+}
+function alertFx(){
+  alertfxEl.classList.remove('go'); void alertfxEl.offsetWidth; alertfxEl.classList.add('go');
+  SFX.alarm();
+}
+function directorSync(i){
+  DIRECTOR.beat = i; DIRECTOR.t = 0; DIRECTOR.userScrub = false;
+  DIRECTOR.spawned = i > 0;
+  if (i === 0) DIRECTOR.missionT0 = -1;
+  const c = BEATS[i];
+  ctaEl.querySelector('.l').textContent = c.cta;
+  ctaEl.querySelector('.s').textContent = c.obj;
+  ctaEl.classList.toggle('danger', !!c.danger);
+  ctaEl.classList.add('off');
+  ctaEl.classList.remove('armed');
+  /* per-beat cinematography (UAE theater) + detail callouts */
+  clearPops();
+  DIRECTOR.follow = null;
+  DIRECTOR.seq = [];
+  if (i === 1) {
+    DIRECTOR.seq = [[25.1, 55.2, 0.72, 2.4], [24.3, 54.3, 0.55, 3.4]];
+    popAt(popAnom, 'TRACK 4471', [['CLASS', 'BALLISTIC'], ['VEL', '2.4 KM/S'], ['CONF', '78%']], 1.2);
+    popAt(popLL(25.26, 55.30), 'DXB GRID', [['AD READY', '96%'], ['SHELTER', '82%']], 2.0);
+  }
+  if (i === 2) {
+    DIRECTOR.seq = [[25.2, 55.3, 0.30, 2.2], [25.0, 55.6, 0.20, 3.2]];
+    popAt(popAnom, 'OPTICAL LOCK', [['GSD', '0.4 M'], ['STAB', '91%']], 1.6);
+  }
+  if (i === 3) {
+    DIRECTOR.seq = [[26.5, 53.5, 1.35, 2.4]];
+    popAt(popSat(0), 'SBIRS GEO-4', [['IR LOCK', '87%'], ['REV', '14']], 1.2);
+    popAt(popSat(7), 'KH-11 OPT', [['TRACK', 'ACTIVE'], ['EL', '54°']], 1.8);
+    popAt(popLL(24.7, 46.7), 'GND RIYADH', [['UPLINK', 'NOMINAL']], 2.4);
+  }
+  if (i === 4) {
+    DIRECTOR.seq = [[21.5, 58.0, 0.85, 2.4]];
+    popAt(popAnom, 'IMPACT MODEL', [['P(HIT)', '34%'], ['RADIUS', '22 KM'], ['ETA', 'T+18']], 1.4);
+  }
+  if (i === 5) {
+    DIRECTOR.seq = [[24.5, 50.5, 0.95, 2.2]];
+    popAt(popLL(24.7, 46.7), 'ALPHA STAGING', [['WING', 'READY']], 1.2);
+    popAt(popLL(30.0, 31.2), 'BRAVO STAGING', [['WING', 'READY']], 1.7);
+    popAt(popLL(28.6, 77.2), 'CHARLIE NAVAL', [['GROUP', 'READY']], 2.2);
+  }
+  if (i === 6) {
+    DIRECTOR.follow = 'unit';
+    popAt(popUnit, 'ALPHA WING', [['SPD', 'MACH 1.6'], ['FUEL', '74%']], 1.5);
+    popAt(popAnom, 'TARGET ZONE', [['STATUS', 'LOCKED']], 2.2);
+  }
+  if (i === 7) DIRECTOR.seq = [[23.0, 54.0, 1.4, 2.6]];
+}
+function resetWatch(){
+  const an = primaryAn(); if (an) dismissAnomaly(an);
+  primary.arc = null; approvedIdx = -1; opProgress = 0; selRoute = 0;
+  if (INTERCEPT.incoming && !INTERCEPT.incoming.done) {
+    INTERCEPT.incoming.done = true; INTERCEPT.incoming.doneAt = tm; INTERCEPT.incoming.head.visible = false;
+  }
+  if (INTERCEPT.inter && !INTERCEPT.done) { INTERCEPT.done = true; INTERCEPT.boomAt = tm; }
+  INTERCEPT.incoming = null;
+  const [la, lo] = vecLL(camera.position);
+  flyToLL(la, lo, 2.3, 2.4);
+  setPhase(0);
+}
+
+/* ================= the intercept: incoming salvo on the UAE, met mid-air ================= */
+const INTERCEPT = { incoming: null, inter: null, done: false, boomAt: -1, tInt: 0.62, point: null, fx: null };
+function spawnInterceptor(la, lo, target, dur){
+  const A = llDeg(la, lo, 1).normalize();
+  const Bd = target.clone().normalize();
+  const rB = target.length();
+  const N = 72, pts = [], posArr = [], aTArr = [];
+  for (let i = 0; i < N; i++) {
+    const t = i / (N - 1), e = t * t * (3 - 2 * t);
+    const r = R * 1.003 + (rB - R * 1.003) * e + Math.sin(Math.PI * t) * 7;
+    const p = slerpDir(A, Bd, t).multiplyScalar(r);
+    pts.push(p); posArr.push(p.x, p.y, p.z); aTArr.push(t);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(posArr, 3));
+  g.setAttribute('aT',       new THREE.Float32BufferAttribute(aTArr, 1));
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uCol: { value: new THREE.Vector3(0.92, 0.96, 1.0) }, uHead: { value: 0 }, uOp: { value: 1 } },
+    vertexShader: arcVert, fragmentShader: arcFrag, transparent: true, depthWrite: false });
+  const line = new THREE.Line(g, mat); line.renderOrder = 58; scene.add(line);
+  const sm = new THREE.SpriteMaterial({ map: headTex, color: 0xffffff, transparent: true, depthWrite: false });
+  const head = new THREE.Sprite(sm); head.scale.set(2.8, 2.8, 1); head.renderOrder = 60; scene.add(head);
+  return { pts, line, mat, head, sm, t0: tm, dur: Math.max(1.6, dur) };
+}
+function startIntercept(){
+  const I = INTERCEPT;
+  I.done = false; I.boomAt = -1; I.fx = null;
+  const inc = spawnArcTo(5, 14, true, false);              // follow-up salvo inbound to DXB
+  if (!inc) return;
+  inc.dur *= 1.9;                                          // slow-motion inbound
+  I.incoming = inc;
+  const ii = Math.floor(I.tInt * (inc.pts.length - 1));
+  I.point = inc.pts[ii].clone();
+  const origins = [[24.7, 46.7], [30.0, 31.2], [28.6, 77.2]];  // per selected route
+  const o = origins[selRoute] || origins[0];
+  I.inter = spawnInterceptor(o[0], o[1], I.point, inc.dur * I.tInt - 0.15);
+  DIRECTOR.follow = 'int';
+  clearPops();
+  popAt(v => I.inter ? v.copy(I.inter.head.position) : null, 'INTERCEPTOR SM-6',
+    [['PHASE', 'BOOST'], ['GUIDANCE', 'ACTIVE']], 0.8);
+  popAt(v => (I.incoming && !I.incoming.done) ? v.copy(I.incoming.head.position) : null,
+    'INBOUND SALVO', [['TGT', 'DXB'], ['VEL', '2.1 KM/S']], 1.3);
+}
+function boom(){
+  const I = INTERCEPT;
+  I.done = true; I.boomAt = tm;
+  SFX.boom();
+  if (I.incoming && !I.incoming.done) {                    // salvo dies mid-air, never lands
+    I.incoming.done = true; I.incoming.doneAt = tm; I.incoming.head.visible = false;
+  }
+  spawnPulse(I.point.clone(), new THREE.Vector3(0.95, 0.9, 0.82), 12, 1.6);
+  const n = 42, pp = new Float32Array(n * 3), vv = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const d = new THREE.Vector3().randomDirection().multiplyScalar(14 + Math.random() * 30);
+    pp[i * 3] = I.point.x; pp[i * 3 + 1] = I.point.y; pp[i * 3 + 2] = I.point.z;
+    vv[i * 3] = d.x; vv[i * 3 + 1] = d.y; vv[i * 3 + 2] = d.z;
+  }
+  const dg = new THREE.BufferGeometry();
+  dg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
+  const dpts = new THREE.Points(dg, new THREE.PointsMaterial({ color: 0xfff2e0, size: 2.2,
+    sizeAttenuation: false, transparent: true, opacity: 0.95, depthWrite: false }));
+  dpts.renderOrder = 60; scene.add(dpts);
+  const f1 = new THREE.Sprite(new THREE.SpriteMaterial({ map: headTex, color: 0xffffff,
+    transparent: true, depthWrite: false }));
+  f1.position.copy(I.point); f1.scale.setScalar(5); f1.renderOrder = 61; scene.add(f1);
+  I.fx = { pts: dpts, vel: vv, f1 };
+  alertFx();
+  clearPops();
+  popAt(v => v.copy(I.point), 'INTERCEPT SUCCESS',
+    [['MISS DIST', '12 M'], ['SALVO', 'NEUTRALIZED'], ['DEBRIS', 'TRACKED']], 0.6);
+  const bs = document.getElementById('bannerSub');
+  bs.textContent = '07 · THREAT NEUTRALIZED';
+  bs.style.animation = 'none'; void bs.offsetWidth; bs.style.animation = 'fadeUp .45s both';
+  DIRECTOR.follow = null;
+  DIRECTOR.seq = [[25.0, 55.0, 0.85, 2.8]];
+}
+function tickIntercept(dt){
+  const I = INTERCEPT;
+  if (I.inter && !I.done) {
+    const a = I.inter, k = THREE.MathUtils.clamp((tm - a.t0) / a.dur, 0, 1);
+    const e = k * k * (3 - 2 * k);
+    a.mat.uniforms.uHead.value = e;
+    a.mat.uniforms.uOp.value = arcFade;
+    const f = e * (a.pts.length - 1), i0 = Math.min(Math.floor(f), a.pts.length - 2);
+    a.head.position.copy(a.pts[i0]).lerp(a.pts[i0 + 1], f - i0);
+    a.sm.opacity = 0.85 + 0.15 * Math.sin(tm * 22);
+    const incK = I.incoming && !I.incoming.done ? (tm - I.incoming.t0) / I.incoming.dur : 1;
+    if (k >= 1 || incK >= I.tInt) boom();
+  }
+  if (I.done && I.inter) {
+    const f2 = Math.max(0, 1 - (tm - I.boomAt) / 0.5);
+    I.inter.mat.uniforms.uOp.value = arcFade * f2;
+    if (f2 <= 0) {
+      scene.remove(I.inter.line); scene.remove(I.inter.head);
+      I.inter.line.geometry.dispose(); I.inter.mat.dispose(); I.inter.sm.dispose();
+      I.inter = null;
+    }
+  }
+  if (I.fx) {
+    const kk = (tm - I.boomAt) / 1.4;
+    if (kk >= 1) {
+      scene.remove(I.fx.pts); I.fx.pts.geometry.dispose(); I.fx.pts.material.dispose();
+      scene.remove(I.fx.f1); I.fx.f1.material.dispose();
+      I.fx = null;
+    } else {
+      const pos = I.fx.pts.geometry.attributes.position.array;
+      for (let i = 0; i < I.fx.vel.length; i += 3) {
+        pos[i] += I.fx.vel[i] * dt; pos[i + 1] += I.fx.vel[i + 1] * dt; pos[i + 2] += I.fx.vel[i + 2] * dt;
+        I.fx.vel[i] *= 0.985; I.fx.vel[i + 1] *= 0.985; I.fx.vel[i + 2] *= 0.985;
+      }
+      I.fx.pts.geometry.attributes.position.needsUpdate = true;
+      I.fx.pts.material.opacity = 0.95 * (1 - kk);
+      I.fx.f1.material.opacity = Math.max(0, 1 - kk * 2.4);
+      I.fx.f1.scale.setScalar(5 + 34 * Math.min(1, kk * 2.2));
+    }
+  }
+}
+function followIntTick(){
+  const a = INTERCEPT.inter;
+  if (!a || INTERCEPT.done) { if (INTERCEPT.done) DIRECTOR.follow = null; return; }
+  const k = THREE.MathUtils.clamp((tm - a.t0) / a.dur, 0, 1), e = k * k * (3 - 2 * k);
+  const f = e * (a.pts.length - 1), i0 = Math.min(Math.floor(f), a.pts.length - 2);
+  _fp.copy(a.pts[i0]).lerp(a.pts[i0 + 1], f - i0).normalize();
+  _fb.copy(a.pts[Math.max(0, i0 - 8)]).normalize();
+  _fp.multiplyScalar(0.4).add(_fb.multiplyScalar(0.6)).normalize();
+  camera.position.lerp(_fp.multiplyScalar(R + 40), 0.05);
+}
+ctaEl.addEventListener('click', () => {
+  if (ctaEl.classList.contains('off')) return;
+  const b = DIRECTOR.beat;
+  if (b === 5) { approveRoute(selRoute); DIRECTOR.missionT0 = tm; setPhase(6); startIntercept(); return; }
+  if (b === 7) { resetWatch(); return; }
+  if (b >= 1 && b <= 6) setPhase(b + 1);
+});
+function directorTick(dt){
+  const D = DIRECTOR;
+  D.t += dt;
+  if (D.beat === 0 && PHASE === 0) {
+    if (D.t > CFG.anim.detectDelay && !D.spawned) {
+      ensurePrimary(); D.spawned = true;
+      if (primary.arc && !primary.arc._slow) {     // slow-motion launch: cinematic chase
+        primary.arc._slow = 1;
+        primary.arc.dur *= CFG.anim.slowmo;
+        D.follow = 'arc';
+        alertFx();
+        clearPops();
+        popAt(popArc, 'BALLISTIC TRACK', [['PHASE', 'BOOST'], ['VEL', '2.4 KM/S'], ['APOGEE', '610 KM']], 1.0);
+      }
+    }
+    if (D.spawned) {
+      const an = primaryAn();
+      if (an && !an.dying) {                       // impact → alarm + move to verify
+        alertFx();
+        setPhase(1);
+      }
+    }
+  }
+  /* camera sequence runner (skipped while chasing or user-controlled) */
+  if (!tween && !D.follow && D.seq.length) {
+    const s = D.seq.shift();
+    flyToLL(s[0], s[1], s[2], s[3]);
+  }
+  if (D.beat === 4 && PHASE === 4 && !D.userScrub && !tween) {   // forecast auto-sweep
+    scrubT = Math.min(60, scrubT + dt * CFG.anim.scrubSpeed);
+    scrubR.value = scrubT;
+  }
+  const c = BEATS[D.beat];
+  if (c && c.cta) {
+    const armed = c.op ? (INTERCEPT.done && tm - INTERCEPT.boomAt > 1.8) : D.t > (c.arm || 0);
+    if (armed && ctaEl.classList.contains('off')) SFX.ping();
+    ctaEl.classList.toggle('off', !armed);
+    ctaEl.classList.toggle('armed', armed);
+  } else { ctaEl.classList.add('off'); ctaEl.classList.remove('armed'); }
+  if (D.missionT0 >= 0 && PHASE >= 6) {
+    const s = Math.max(0, tm - D.missionT0);
+    mclockEl.textContent = 'T+' + fmt(Math.floor(s / 60)) + ':' + fmt(Math.floor(s % 60));
+  } else mclockEl.textContent = '';
+}
+
+/* ---- per-frame table tick ---- */
+let panelRef = 0;
+function phaseTick(dt, altFrac){
+  directorTick(dt);
+  tickIntercept(dt);
+  if (PHASE >= 1 && !primaryAn()) ensurePrimary();
+  const an = primaryAn();
+  if (PHASE === 3 && an) tickSensors(an);
+  if (PHASE === 4) tickForecast(an); else if (ghostSprs.length) ghostSprs.forEach(s => s.visible = false);
+  if (PHASE === 7 && an) { buildReplay(an); tickReplay(an); }
+  if ((PHASE === 5 || PHASE === 6) && approvedIdx >= 0 && unitSpr) {
+    opProgress = Math.min(1, opProgress + dt * 0.03);
+    const pts = routeObjs[approvedIdx].pts;
+    const f = opProgress * (pts.length - 1), i0 = Math.min(Math.floor(f), pts.length - 2);
+    unitSpr.position.copy(pts[i0]).lerp(pts[i0 + 1], f - i0);
+    if (depMat) { depMat.uniforms.uT.value = tm / 2.2; depMat.uniforms.uOp.value = arcFade; }
+  }
+  /* network domain gate */
+  for (const a of arcs) { a.line.visible = dom.net || a.threat; a.head.visible = a.head.visible && (dom.net || a.threat); }
+  /* global-context inset */
+  const showCtx = PHASE >= 2 && tileGlobalOp > 0.15;
+  ctxEl.classList.toggle('show', showCtx);
+  if (showCtx) {
+    const [la, lo] = vecLL(camera.position);
+    const w = THREE.MathUtils.clamp(altFrac * 1.4, 0.05, 0.6);
+    ctxVp.style.width = w * 100 + '%';
+    ctxVp.style.height = w * 100 + '%';
+    ctxVp.style.left = ((lo + 180) / 360 - w / 2) * 100 + '%';
+    ctxVp.style.top = ((90 - la) / 180 - w / 2) * 100 + '%';
+  }
+  /* scrub + dynamic panel refresh */
+  scrubV.textContent = 'T+' + fmt(Math.round(scrubT)) + ' MIN';
+  const sd = document.getElementById('sparkDot');
+  if (sd) {
+    const x = scrubT / 60 * 740, t = x / 740;
+    sd.setAttribute('cx', x);
+    sd.setAttribute('cy', (17 + 9 * Math.sin(t * 5.2) * Math.cos(t * 2.1 + 1.2)).toFixed(1));
+  }
+  panelRef += dt;
+  if (panelRef > 0.5) {
+    panelRef = 0;
+    const d = document.getElementById('dynA');
+    if (panelMode === 'phase' && d) {
+      if (PHASE === 0 || PHASE === 2) d.innerHTML = alertRows();
+      if (PHASE === 4) d.innerHTML = `<table>
+        <tr><td>HORIZON</td><td>T+${fmt(Math.round(scrubT))} MIN</td></tr>
+        <tr><td>RISK INDEX</td><td>${Math.round((scenario === 'A' ? 32 : 24) + scrubT * (scenario === 'A' ? 0.9 : 0.62))}%</td></tr>
+        <tr><td>IMPACT RADIUS</td><td>${Math.round(8 + scrubT * 1.4)} KM</td></tr>
+        <tr><td>POPULATION EXPOSED</td><td>${(0.2 + scrubT * 0.11).toFixed(1)} M</td></tr></table>`;
+      if (PHASE === 5) refreshRouteRows();
+      if (PHASE === 6) {
+        d.innerHTML = `<table>
+          <tr><td>UNIT PROGRESS</td><td>${Math.round(opProgress * 100)}%</td></tr>
+          <tr><td>DEPLOYMENT ZONE</td><td>DXB-EAST · ACTIVE</td></tr>
+          <tr><td>PROTECTED AREAS</td><td>${protectedCs.length} REGIONS</td></tr></table>`;
+        const b = document.getElementById('dynB');
+        const conds = ['WINDS 240/18KT', 'COMMS NOMINAL', 'SAT WINDOW 06 MIN', 'SEA STATE 3', 'EW INTERFERENCE LOW'];
+        if (b) b.innerHTML = `<table><tr><td>${conds[Math.floor(tm / 3) % conds.length]}</td><td>LIVE</td></tr></table>`;
+      }
+    }
+  }
+}
+setTimeout(() => setPhase(0), 800);
+
+/* ================= UI bits ================= */
+const hud = document.getElementById('hud'), attr = document.getElementById('attr');
+const diagEl = document.getElementById('diag');
+let fpsN = 0, fpsT = 0, fpsVal = 60, diagTick = 0;
+function updateDiag(altFrac){
+  const pend = loadQ.length + active;
+  const pct  = meshCount + pend > 0 ? Math.round(100 * meshCount / (meshCount + pend)) : 100;
+  const p3 = n => String(Math.max(0, n)).padStart(3, '0');
+  const tile = (l, v, warn) => `<div class="dt${warn ? ' warn' : ''}"><div class="l">${l}</div><div class="v">${v}</div></div>`;
+  diagEl.innerHTML =
+    tile('RENDER', p3(pct)) + tile('FPS', p3(fpsVal)) + tile('ALT', altFrac.toFixed(2)) +
+    tile('TILES', p3(meshCount)) + tile('TRACKS', p3(arcs.length)) +
+    tile('ANM', p3(anomalies.length), anomalies.length > 0) + tile('VESSELS', String(shipCount).padStart(4, '0'));
+}
+let hudHidden = false;
+controls.addEventListener('start', () => {
+  if (!hudHidden) { hudHidden = true; setTimeout(() => hud.style.opacity = '0', 2500); }
+});
+addEventListener('resize', fitStage);
+
+/* ================= main loop ================= */
+let last = performance.now(), lodTimer = 1, tm = 0;
+renderer.setAnimationLoop(now => {
+  const dt = Math.min((now - last) / 1000, 0.1);
+  last = now; tm += dt;
+
+  const dist = camera.position.length();
+  const altFrac = (dist - R) / R;
+
+  controls.rotateSpeed     = THREE.MathUtils.clamp(altFrac * 0.2, 0.0002, 0.6);
+  controls.autoRotateSpeed = CFG.anim.autoRot * THREE.MathUtils.smoothstep(altFrac, 0.12, 1.0);
+  camera.near = THREE.MathUtils.clamp((dist - R) * 0.2, 0.02, 6);
+  camera.updateProjectionMatrix();
+
+  if (tween) {
+    tween.t += dt / tween.dur;
+    const e = ease(Math.min(tween.t, 1));
+    camera.position.copy(slerpDir(tween.fromDir, tween.toDir, e))
+      .multiplyScalar(THREE.MathUtils.lerp(tween.fromDist, tween.toDist, e));
+    if (tween.t >= 1) { tween = null; controls.autoRotate = wasAutoRotate; }
+  }
+  controls.update();
+
+  /* spring toward scroll target: slow glide, eases in and out */
+  if (tween) {
+    zCur = zTarget = Math.log(Math.max(camera.position.length() - R, 1e-4));
+    zVel = 0;
+  } else if (DIRECTOR.follow) {
+    if (DIRECTOR.follow === 'arc') followArcTick();
+    else if (DIRECTOR.follow === 'int') followIntTick();
+    else followUnitTick();
+    zCur = zTarget = Math.log(Math.max(camera.position.length() - R, 1e-4));
+    zVel = 0;
+  } else {
+    const acc = (zTarget - zCur) * 12 - zVel * 7;
+    zVel += acc * dt;
+    zCur += zVel * dt;
+    camera.position.setLength(R + Math.exp(zCur));
+  }
+
+  /* uniforms driven by altitude */
+  globeMat.uniforms.uGrid.value   = THREE.MathUtils.smoothstep(altFrac, 0.10, 0.45);
+  globeMat.uniforms.uTileOp.value = tileGlobalOp;
+  globeMat.uniforms.uTime.value   = tm;
+  if (voxMesh) {                                   // voxels yield to street tiles
+    const vo = 1 - tileGlobalOp;
+    voxMesh.material.opacity = vo;
+    voxMesh.material.depthWrite = vo > 0.65;
+    voxMesh.visible = vo > 0.03;
+  }
+  /* voxel lift — far view: each cube under the cursor rises alone (tall bump);
+     zoomed in: the hovered country highlights + lifts as one; threats pulse always */
+  if (voxMesh && !voxAssigned && countries.length && voxLa) assignVoxCountriesStep();
+  if (voxMesh && voxAssigned && voxMesh.visible) {
+    const nearMode = altFrac < 1.45;                           // "after the zoom" → country mode
+    /* country-level springs */
+    const wantC = new Map();
+    if (nearMode && hovered && hovered._ci !== undefined) wantC.set(hovered._ci, CFG.anim.countryLift);
+    for (const an of anomalies)
+      if (an.country && !an.dying && an.country._ci !== undefined)
+        wantC.set(an.country._ci, Math.max(wantC.get(an.country._ci) || 0, 1.1 + 0.4 * Math.sin(tm * 2.6)));
+    for (const [ci, t] of wantC) if (!voxLift.has(ci)) voxLift.set(ci, { v: 0, vel: 0 });
+    const vdt = Math.min(dt, 0.033);
+    for (const [ci, st] of voxLift) {
+      const target = wantC.get(ci) || 0;
+      st.vel += ((target - st.v) * 70 - st.vel * 11) * vdt;
+      st.v += st.vel * vdt;
+      if (target === 0 && Math.abs(st.v) < 0.01 && Math.abs(st.vel) < 0.05) voxLift.delete(ci);
+    }
+    /* per-cube targets: country lift … */
+    voxWant.clear();
+    for (const [ci, st] of voxLift) {
+      const arr = voxByC.get(ci);
+      if (!arr) continue;
+      const v = Math.max(0, st.v);
+      for (const i of arr) voxWant.set(i, v);
+    }
+    /* … + far-view cursor bump: every cube rises on its own; click = taller, darker punch */
+    voxPunch = Math.max(0, voxPunch - dt * 0.8);
+    const pk = voxPunch * voxPunch * (3 - 2 * voxPunch);       // eased punch
+    voxBump.clear();
+    if (!nearMode && pointerNdc.x < 1.5) {
+      raycaster.setFromCamera(pointerNdc, camera);
+      if (raycaster.ray.intersectSphere(globeSphere, _bHit)) {
+        _bHit.normalize();
+        const amp = CFG.anim.bumpAmp + CFG.anim.punchAmp * pk; // taller spike …
+        const cosR = Math.cos(CFG.anim.bumpRad + 0.035 * pk), inv = 1 / (1 - cosR);  // … tighter footprint
+        for (let i = 0; i < voxLa.length; i++) {
+          const d = voxDir[i * 3] * _bHit.x + voxDir[i * 3 + 1] * _bHit.y + voxDir[i * 3 + 2] * _bHit.z;
+          if (d <= cosR) continue;
+          let f = (d - cosR) * inv; f = f * f * (3 - 2 * f);
+          voxWant.set(i, (voxWant.get(i) || 0) + Math.pow(f, 1.7) * amp);
+          voxBump.add(i);
+        }
+      }
+    }
+    /* … + click ripples: a defined, noisy, glowing wave rolls outward from the tap */
+    voxGlow.clear();
+    for (let ri = voxRipples.length - 1; ri >= 0; ri--) {
+      const rp = voxRipples[ri], age = tm - rp.t0;
+      const rad = 0.10 + age * CFG.anim.rippleSpeed;
+      const amp = CFG.anim.rippleAmp * Math.exp(-age * 1.1);
+      if (age > 3 || rad > 2.6 || amp < 0.05) { voxRipples.splice(ri, 1); continue; }
+      const cR = Math.cos(rad), sig = Math.max(0.011, Math.sin(rad) * 0.040);
+      const dx = rp.d.x, dy = rp.d.y, dz = rp.d.z;
+      for (let i = 0; i < voxLa.length; i++) {
+        const d = voxDir[i * 3] * dx + voxDir[i * 3 + 1] * dy + voxDir[i * 3 + 2] * dz;
+        let q = (d - cR) / sig;
+        if (q > 6 || q < -3) continue;
+        q += (voxRnd[i] - 0.5) * 1.5;                          // jagged organic crest
+        const jag = 0.7 + 0.6 * voxRnd[i];
+        const crest = Math.exp(-q * q) * jag;
+        const tq = (q - 2.6) / 1.5;                            // trailing trough behind the crest
+        const trough = Math.exp(-tq * tq) * 0.32;
+        const lift = (crest - trough * 0.5) * amp;
+        if (Math.abs(lift) < 0.05) continue;
+        voxWant.set(i, (voxWant.get(i) || 0) + lift);
+        const s = crest * (amp / CFG.anim.rippleAmp) * 1.25 - trough * (amp / CFG.anim.rippleAmp) * 0.6;
+        if (Math.abs(s) > 0.03) voxGlow.set(i, (voxGlow.get(i) || 0) + s);
+      }
+    }
+    /* ease every touched cube toward its own target */
+    const ke = Math.min(1, dt * 13);
+    let dirty = false;
+    for (const [i, t] of voxWant) {
+      let c = voxCur.get(i) || 0;
+      c += (t - c) * ke;
+      if (Math.abs(c - t) < 0.006) c = t;
+      voxCur.set(i, c); setVox(i, c); dirty = true;
+    }
+    for (const [i, c] of voxCur) {
+      if (voxWant.has(i)) continue;
+      const nc = c * (1 - ke) < 0.012 ? 0 : c * (1 - ke);
+      setVox(i, nc); dirty = true;
+      if (nc === 0) voxCur.delete(i); else voxCur.set(i, nc);
+    }
+    if (dirty) voxMesh.instanceMatrix.needsUpdate = true;
+    /* cube-top shading: punch darkens, ripple crest glows white, trough dips dark */
+    if (voxMesh.instanceColor) {
+      let cdirty = false;
+      const touched = new Set();
+      if (pk > 0.02) for (const i of voxBump) {
+        const dk = Math.min(1, (voxCur.get(i) || 0) / 9.5) * pk * 0.55;
+        _hlc.setRGB(voxBaseCol[i * 3] * (1 - dk), voxBaseCol[i * 3 + 1] * (1 - dk), voxBaseCol[i * 3 + 2] * (1 - dk));
+        voxMesh.setColorAt(i, _hlc); touched.add(i); voxTint.add(i); cdirty = true;
+      }
+      for (const [i, s] of voxGlow) {
+        if (touched.has(i)) continue;
+        const r = voxBaseCol[i * 3], g = voxBaseCol[i * 3 + 1], b = voxBaseCol[i * 3 + 2];
+        if (s > 0) {                                            // crest: hot glow, glittering noise
+          const k = Math.max(0, Math.min(1, s) * (0.72 + 0.55 * Math.sin(tm * 17 * (0.5 + voxRnd[i]) + voxRnd[i] * 40)));
+          _hlc.setRGB(r + (1.35 - r) * k, g + (1.32 - g) * k, b + (1.28 - b) * k);
+        } else {                                                // trough: shaded dip
+          const k = Math.min(1, -s * 1.4);
+          _hlc.setRGB(r * (1 - k * 0.45), g * (1 - k * 0.45), b * (1 - k * 0.42));
+        }
+        voxMesh.setColorAt(i, _hlc); touched.add(i); voxTint.add(i); cdirty = true;
+      }
+      for (const i of voxTint) {
+        if (touched.has(i)) continue;
+        _hlc.setRGB(voxBaseCol[i * 3], voxBaseCol[i * 3 + 1], voxBaseCol[i * 3 + 2]);
+        voxMesh.setColorAt(i, _hlc); voxTint.delete(i); cdirty = true;
+      }
+      if (cdirty) voxMesh.instanceColor.needsUpdate = true;
+    }
+    /* country highlight tint, zoomed mode only */
+    const hlCi = nearMode && hovered && hovered._ci !== undefined ? hovered._ci : -1;
+    if (hlCi !== voxHlCi) {
+      if (voxHlCi >= 0) tintCountry(voxHlCi, 0);
+      if (hlCi >= 0) tintCountry(hlCi, 1);
+      voxHlCi = hlCi;
+    }
+  }
+  pingMat.uniforms.uT.value     = (tm / 3.2) % 1;
+
+  /* country layer: hover pick + fade out near street level */
+  hoverTimer += dt;
+  if (hoverTimer > 0.09) { hoverTimer = 0; updateHover(); }
+  const cFade = THREE.MathUtils.smoothstep(altFrac, 0.08, 0.25);   // vector borders: orbit scale only
+  const loadK = bordersBorn < 0 ? 0 : THREE.MathUtils.smoothstep((tm - bordersBorn) / 1.8, 0, 1);
+  if (borderMat) borderMat.opacity = 0.30 * cFade * loadK;
+  hoverFillMat.opacity = 0.20 * cFade;
+  /* ambient pops: random countries rise a little, flash, settle back */
+  ambientTimer += dt;
+  if (ambientTimer > 1.5 && countries.length && cFade > 0.3 && activeExts.size < 6) {
+    ambientTimer = 0;
+    _camDirN.copy(camera.position).normalize();
+    for (let tries = 0; tries < 12; tries++) {
+      const c = countries[(Math.random() * countries.length) | 0];
+      if (c === hovered || (c.ext && c.ext.target > 0)) continue;
+      if (c.dir.dot(_camDirN) < 0.35) continue;
+      const e = buildExt(c);
+      e.root.visible = true; e.ambient = true;
+      e.target = 0.28 + Math.random() * 0.22;                      // little extrude
+      e.until = tm + 0.9 + Math.random() * 1.1;
+      e.flash = 1;
+      activeExts.add(c);
+      break;
+    }
+  }
+  /* arcs & pulses */
+  arcFade = THREE.MathUtils.smoothstep(altFrac, 0.05, 0.18);
+  arcTimer += dt;
+  if (arcTimer > 1.0 && arcs.length < 9 && arcFade > 0.25) { arcTimer = 0; spawnArc(); }
+  for (let i = arcs.length - 1; i >= 0; i--) {
+    const a = arcs[i];
+    const k = (tm - a.t0) / a.dur;
+    if (k >= 1 && !a.done) {
+      a.done = true; a.doneAt = tm;
+      a.head.visible = false;
+      spawnPulse(a.pts[a.pts.length - 1].clone(), a.col, 9, 1.3);
+      if (a.threat) spawnAnomaly(a);
+    }
+    const fadeOut = a.done ? Math.max(0, 1 - (tm - a.doneAt) / 0.5) : 1;
+    if (a.done && fadeOut <= 0) {
+      scene.remove(a.line); scene.remove(a.head);
+      a.line.geometry.dispose(); a.mat.dispose(); a.sm.dispose();
+      arcs.splice(i, 1); continue;
+    }
+    const e = k >= 1 ? 1 : (k <= 0 ? 0 : k * k * (3 - 2 * k));
+    a.mat.uniforms.uHead.value = e;
+    a.mat.uniforms.uOp.value = arcFade * fadeOut;
+    if (!a.done) {
+      const f = e * (a.pts.length - 1), i0 = Math.min(Math.floor(f), a.pts.length - 2), fr = f - i0;
+      a.head.position.copy(a.pts[i0]).lerp(a.pts[i0 + 1], fr);
+      a.sm.opacity = arcFade * (0.8 + 0.2 * Math.sin(tm * 20));
+    }
+  }
+  for (let i = pulses.length - 1; i >= 0; i--) {
+    const p = pulses[i], k = (tm - p.t0) / p.life;
+    if (k >= 1) { scene.remove(p.m); p.m.geometry.dispose(); p.mat.dispose(); pulses.splice(i, 1); continue; }
+    p.mat.uniforms.uK.value = k;
+    p.mat.uniforms.uOp.value = arcFade;
+  }
+  /* anomaly threat zones: eased in/out + looping pulse + country oscillation */
+  for (let i = anomalies.length - 1; i >= 0; i--) {
+    const an = anomalies[i];
+    if (!an.dying && !an.persist && tm - an.t0 > 60) dismissAnomaly(an);
+    const inK  = THREE.MathUtils.smoothstep((tm - an.t0) / 0.7, 0, 1);
+    const outK = an.dying ? Math.max(0, 1 - (tm - an.dying) / 0.5) : 1;
+    if (an.dying && outK <= 0) { disposeAnomaly(an); continue; }
+    const outE = outK * outK * (3 - 2 * outK);                     // eased exit
+    const vis  = inK * outE;
+    an.ring.scale.setScalar(Math.max(0.001, easeOutBack(inK) * outE));
+    an.mat.uniforms.uT.value  = (tm - an.t0) / 1.7;
+    an.mat.uniforms.uOp.value = arcFade * vis;
+    const c = an.country;
+    if (c && c.ext && c !== hovered && !an.dying)
+      c.ext.target = (0.16 + 0.10 * Math.sin(tm * 2.4 + an.t0)) * inK;
+    if (an.pred) {
+      const cyc   = ((tm - an.t0) / 5.2) % 1;
+      const drawK = THREE.MathUtils.smoothstep(cyc, 0.0, 0.64);
+      const fadeK = 1 - THREE.MathUtils.smoothstep(cyc, 0.88, 1.0);
+      const op = arcFade * fadeK * vis;
+      for (const pth of an.pred.paths) {
+        const lk2 = THREE.MathUtils.clamp((drawK - pth.d0) / (pth.d1 - pth.d0), 0, 1);
+        pth.mat.uniforms.uHead.value = lk2 * lk2 * (3 - 2 * lk2);   // eased per branch
+        pth.mat.uniforms.uTime.value = tm;
+        pth.mat.uniforms.uOp.value   = op;
+      }
+      for (const sp of an.pred.labels)
+        sp.material.opacity = THREE.MathUtils.smoothstep(drawK, sp.userData.at, sp.userData.at + 0.05) * fadeK * arcFade * vis;
+      for (const sp of an.pred.tlabels)
+        sp.material.opacity = THREE.MathUtils.smoothstep(drawK, sp.userData.at, sp.userData.at + 0.08) * fadeK * arcFade * vis * 0.85;
+      an.pred.ringMat.uniforms.uTime.value = tm;
+      an.pred.ringMat.uniforms.uOp.value   = arcFade * vis;
+    }
+  }
+
+  const sdt = Math.min(dt, 0.033);                                 // extrusion pop spring
+  for (const c of activeExts) {
+    const e = c.ext;
+    if (e.ambient && tm > e.until) e.target = 0;
+    e.vel += ((e.target - e.h) * 90 - e.vel * 11) * sdt;
+    e.h += e.vel * sdt;
+    if (e.target === 0 && e.h < 0.01 && Math.abs(e.vel) < 0.05) {
+      e.h = 0; e.vel = 0; e.root.visible = false; e.ambient = false;
+      activeExts.delete(c); continue;
+    }
+    const s = 1 + 0.022 * Math.max(e.h, 0);
+    e.topGroup.scale.setScalar(s);
+    e.wallU.uH.value = s - 1;
+    e.wallU.uOp.value = cFade;
+    e.flash = (e.flash || 0) * Math.exp(-2.6 * dt);
+    e.outlineMat.opacity = ((e.ambient ? 0.38 : 0.55) + 0.28 * Math.sin(tm * 5) + e.flash * 0.9) * cFade;
+  }
+  pingMat.uniforms.uF.value     = THREE.MathUtils.smoothstep(altFrac, 0.18, 0.45);
+
+  /* satellites: motion along orbit + subtle orbital-plane precession + dash crawl */
+  for (const o of ORBITS) {
+    o._outer.rotation.y += o.prec * dt;
+    o._line.rotation.y  += dt * 0.015;
+  }
+  for (const s of sats) {
+    s.ang += s.speed * dt;
+    s.sp.position.set(Math.cos(s.ang) * s.rr, 0, Math.sin(s.ang) * s.rr);
+    s.m.opacity = 0.72 + 0.28 * Math.sin(tm * 1.7 + s.tw);
+  }
+
+  /* map-tile streaming */
+  tileGlobalOp = 1 - THREE.MathUtils.smoothstep(altFrac, 0.5, 1.4);
+  lodTimer += dt;
+  if (lodTimer > 0.12) { lodTimer = 0; updateLOD(); }
+  if (visibleTiles) for (const t of visibleTiles) if (t.mesh) {
+    t.fade = Math.min(1, t.fade + dt * 1.6);
+    setTileOp(t);
+  }
+  attr.style.opacity = tileGlobalOp > 0.05 ? 0.85 : 0;
+
+  /* tangible-table phase logic */
+  phaseTick(dt, altFrac);
+
+  /* live vessels: reposition ~1 Hz (dead reckoning between AIS refreshes) */
+  shipTimer += dt;
+  if (shipTimer > 1) { shipTimer = 0; updateShips(altFrac); }
+
+  /* terminal diagnostics */
+  fpsN++; fpsT += dt; diagTick += dt;
+  if (fpsT > 0.5) { fpsVal = Math.min(999, Math.round(fpsN / fpsT)); fpsN = 0; fpsT = 0; }
+  if (diagTick > 0.33) { diagTick = 0; updateDiag(altFrac); }
+
+  /* cinematic lens: subtle DOF while the camera is settled; bypassed during big moves
+     (full-speed bokeh over a tile burst can wedge some GPUs) */
+  {
+    const spd = camera.position.distanceTo(_camPrev) / Math.max(dt, 1e-3);
+    _camPrev.copy(camera.position);
+    const s01 = THREE.MathUtils.clamp(spd / 95, 0, 1);
+    camBlur += (s01 - camBlur) * Math.min(1, dt * 4.5);
+    bokehPass.enabled = !NODOF && !!CFG.anim.dof && camBlur < 0.22 && !tween && !DIRECTOR.follow;
+    bokehPass.uniforms.focus.value   = Math.max(6, camera.position.length() - R * 0.996);
+    bokehPass.uniforms.maxblur.value = 0.0032;
+  }
+  hsTick(altFrac);
+  tickPops();
+  composer.render();
+});
+</script>
+</body>
+</html>
